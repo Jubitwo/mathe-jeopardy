@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mathe-Jeopardy · Klasse 5–10</title>
+<style>
+:root{
+  --bg1:#0b1026; --bg2:#1a1446; --panel:rgba(255,255,255,.07); --line:rgba(255,255,255,.14);
+  --txt:#f8fafc; --muted:#a5b4cf; --gold:#fbbf24; --ok:#22c55e; --bad:#ef4444;
+  --font: ui-rounded, "SF Pro Rounded", "Nunito", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+html{background:#0b1026}
+body{font-family:var(--font);color:var(--txt);background:radial-gradient(1200px 700px at 10% -10%,#3b2a8a 0%,transparent 60%),radial-gradient(1000px 700px at 110% 110%,#0e5a7a 0%,transparent 55%),linear-gradient(160deg,var(--bg1),var(--bg2));background-attachment:fixed;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+.hidden{display:none!important}
+.screen{min-height:100vh}
+
+/* ---------- Setup ---------- */
+#setup{display:flex;flex-direction:column;align-items:center;padding:28px 20px 40px;gap:18px}
+.logo{font-size:clamp(34px,5vw,64px);font-weight:900;letter-spacing:.5px;margin:4px 0 0;text-align:center;line-height:1.05}
+.logo span{background:linear-gradient(90deg,#fbbf24,#f472b6,#60a5fa,#34d399);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin:0;font-size:1.05rem;text-align:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px 22px;width:min(1050px,100%);backdrop-filter:blur(6px)}
+.panel h2{margin:0 0 14px;font-size:1.2rem;display:flex;align-items:center;gap:10px}
+.panel h2 .num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#1a1446;font-size:1rem}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.lvl{background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:18px;padding:14px 8px;text-align:center;transition:.15s}
+.lvl:hover{transform:translateY(-3px);background:rgba(255,255,255,.1)}
+.lvl.sel{border-color:var(--gold);background:rgba(251,191,36,.14);box-shadow:0 0 0 4px rgba(251,191,36,.15)}
+.lvl .stars{font-size:1.15rem;letter-spacing:2px;color:var(--gold)}
+.lvl .ln{font-size:1.5rem;font-weight:900;margin:4px 0 2px}
+.lvl .lk{color:var(--muted);font-size:.92rem}
+.lvl .ld{font-size:.8rem;color:#cbd5e1;margin-top:6px;line-height:1.3}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{background:rgba(255,255,255,.08);border:2px solid transparent;border-radius:999px;padding:8px 18px;font-size:1.05rem;font-weight:800}
+.chip.sel{border-color:var(--gold);background:rgba(251,191,36,.16)}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
+.gin{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border-radius:16px;padding:8px 10px;border-left:6px solid var(--gc)}
+.gin .emo{font-size:1.8rem;background:rgba(255,255,255,.1);border-radius:12px;width:48px;height:48px;flex:none}
+.gin input{flex:1;min-width:0;background:transparent;border:none;border-bottom:2px solid var(--line);color:var(--txt);font:inherit;font-size:1.05rem;font-weight:700;padding:6px 2px;outline:none}
+.gin input:focus{border-color:var(--gc)}
+.btn{background:rgba(255,255,255,.12);border-radius:12px;padding:9px 16px;font-weight:800;font-size:.98rem;transition:.15s}
+.btn:hover{background:rgba(255,255,255,.2)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.06);border-radius:14px;padding:10px 14px}
+.opt small{display:block;color:var(--muted);font-size:.8rem}
+.tog{width:54px;height:30px;border-radius:999px;background:#475569;position:relative;flex:none;transition:.2s}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.tog.on{background:var(--ok)}.tog.on::after{left:27px}
+select{font:inherit;font-weight:700;background:#1e1b4b;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.start{background:linear-gradient(135deg,#f59e0b,#ef4444 55%,#ec4899);font-size:1.5rem;font-weight:900;padding:16px 46px;border-radius:999px;box-shadow:0 10px 30px rgba(239,68,68,.35);transition:.15s}
+.start:hover{transform:scale(1.04)}
+.resume{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.5);border-radius:16px;padding:12px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;width:min(1050px,100%)}
+
+/* ---------- Spiel ---------- */
+#game{height:100vh;display:flex;flex-direction:column;padding:12px 16px 14px;gap:10px}
+.top{display:flex;align-items:center;gap:12px}
+.top .title{font-weight:900;font-size:clamp(18px,2vw,28px);white-space:nowrap}
+.top .title span{background:linear-gradient(90deg,#fbbf24,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.badge{background:rgba(251,191,36,.18);color:var(--gold);border:1px solid rgba(251,191,36,.4);border-radius:999px;padding:4px 12px;font-weight:800;font-size:.9rem;white-space:nowrap}
+.tools{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tools .btn{padding:7px 11px;font-size:.9rem}
+.scores{display:flex;gap:10px;flex-wrap:wrap}
+.team{flex:1 1 150px;position:relative;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:18px;padding:8px 12px;transition:.25s;cursor:pointer;min-width:0}
+.team .temo{font-size:clamp(26px,2.6vw,38px)}
+.team .tname{font-weight:800;font-size:clamp(13px,1.15vw,17px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team .tscore{font-weight:900;font-size:clamp(24px,2.6vw,40px);line-height:1;color:var(--gc)}
+.team .tinfo{min-width:0;flex:1}
+.team .adj{display:flex;flex-direction:column;gap:3px;opacity:.35;transition:.2s}
+.team:hover .adj{opacity:1}
+.team .adj button{background:rgba(255,255,255,.12);border-radius:7px;font-size:.75rem;font-weight:800;padding:2px 6px}
+.team.active{border-color:var(--gc);background:color-mix(in srgb,var(--gc) 22%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--gc) 55%,transparent);transform:translateY(-2px)}
+.team.active::before{content:"ist dran!";position:absolute;top:-9px;left:12px;background:var(--gc);color:#fff;font-size:.72rem;font-weight:900;padding:1px 8px;border-radius:999px}
+.team.bump .tscore{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.35)}}
+.board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:auto repeat(5,1fr);gap:9px}
+.cat{background:var(--c);border-radius:16px;padding:8px 6px;text-align:center;font-weight:900;font-size:clamp(13px,1.35vw,20px);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.cat .ce{font-size:1.5em}
+.card{position:relative;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 70%,#fff 0%) 0%,color-mix(in srgb,var(--c) 55%,#000) 100%);box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.25);display:grid;place-items:center;font-weight:900;font-size:clamp(22px,3.1vw,50px);text-shadow:0 3px 0 rgba(0,0,0,.25);transition:transform .15s,filter .15s}
+.card:hover:not(.used){transform:translateY(-4px) scale(1.03);filter:brightness(1.12)}
+.card.used{background:rgba(255,255,255,.05);box-shadow:none;color:rgba(255,255,255,.35);font-size:clamp(20px,2.3vw,36px);cursor:default;text-shadow:none}
+.card.used .who{font-size:1.2em}
+.card .pts{font-size:.42em;color:rgba(255,255,255,.4);position:absolute;bottom:6px;right:10px}
+
+/* ---------- Frage ---------- */
+#modal{position:fixed;inset:0;background:rgba(5,8,25,.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+.qbox{width:min(1150px,100%);max-height:96vh;overflow:auto;background:linear-gradient(170deg,#1c1d4a,#121433);border-radius:28px;border-top:10px solid var(--c);box-shadow:0 30px 80px rgba(0,0,0,.6);padding:22px 30px 26px;display:flex;flex-direction:column;gap:14px;animation:pop .35s cubic-bezier(.2,1.4,.5,1)}
+@keyframes pop{from{transform:scale(.6) rotate(-3deg);opacity:0}}
+.qhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.qcat{background:var(--c);border-radius:999px;padding:6px 14px;font-weight:900}
+.qpts{font-weight:900;color:var(--gold);font-size:1.3rem}
+.qturn{margin-left:auto;font-weight:800;color:var(--muted);display:flex;align-items:center;gap:8px}
+.qturn b{color:var(--txt)}
+.lucky{background:linear-gradient(90deg,#22c55e,#a3e635);color:#052e16;font-weight:900;border-radius:999px;padding:6px 14px;animation:wig 1s infinite}
+@keyframes wig{50%{transform:rotate(-3deg) scale(1.05)}}
+.qmain{display:flex;gap:24px;align-items:center}
+.timer{flex:none;position:relative;width:120px;height:120px}
+.timer svg{transform:rotate(-90deg)}
+.timer .tnum{position:absolute;inset:0;display:grid;place-items:center;font-size:2.4rem;font-weight:900}
+.timer.warn .tnum{color:var(--bad);animation:blink .6s infinite}
+.timer.over .tnum{font-size:1.05rem;color:var(--bad);text-align:center}
+@keyframes blink{50%{opacity:.4}}
+.qtext{font-size:clamp(22px,2.7vw,42px);line-height:1.35;font-weight:700;flex:1}
+.qtext b{color:#fff;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;margin:0 .12em;line-height:1.05}
+.fr>span:first-child{border-bottom:.09em solid currentColor;padding:0 .15em .04em}
+.fr>span:last-child{padding-top:.04em}
+.hint{background:rgba(251,191,36,.12);border:1px dashed rgba(251,191,36,.6);border-radius:14px;padding:10px 14px;font-size:clamp(16px,1.5vw,22px);color:#fde68a}
+.answer{background:rgba(34,197,94,.12);border:2px solid rgba(34,197,94,.55);border-radius:18px;padding:14px 18px;animation:pop .3s}
+.answer .al{font-size:.95rem;color:#86efac;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.answer .av{font-size:clamp(26px,3vw,46px);font-weight:900;color:#bbf7d0;margin-top:2px}
+.answer .aw{margin-top:8px;color:#d1fae5;font-size:clamp(15px,1.4vw,20px);line-height:1.45}
+.qbtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.big{font-size:1.15rem;font-weight:900;padding:13px 22px;border-radius:14px}
+.b-reveal{background:var(--gold);color:#1a1446}
+.b-ok{background:var(--ok);color:#052e16}
+.b-bad{background:var(--bad)}
+.b-ghost{background:rgba(255,255,255,.1)}
+.b-hint{background:rgba(251,191,36,.18);color:#fde68a}
+.steal{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:rgba(255,255,255,.05);border-radius:14px;padding:10px 12px}
+.steal .lab{font-weight:800;color:var(--muted);margin-right:4px}
+.steal button{background:var(--gc);font-weight:900;padding:10px 16px;border-radius:12px;font-size:1.02rem}
+.keys{margin-left:auto;color:#64748b;font-size:.8rem}
+
+/* ---------- Ende ---------- */
+#end{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:30px}
+.podium{display:flex;align-items:flex-end;gap:16px;justify-content:center}
+.pod{width:min(26vw,230px);text-align:center}
+.pod .pe{font-size:clamp(40px,5vw,72px)}
+.pod .pn{font-weight:900;font-size:1.2rem;margin:4px 0}
+.pod .ps{font-weight:900;font-size:1.6rem;color:var(--gold)}
+.pod .block{border-radius:18px 18px 0 0;margin-top:10px;display:grid;place-items:center;font-size:2.6rem;font-weight:900;background:var(--gc);box-shadow:inset 0 -8px 0 rgba(0,0,0,.2)}
+.rest{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.rest div{background:var(--panel);border-radius:14px;padding:8px 16px;font-weight:800}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
+@media (max-width:760px){.levels{grid-template-columns:repeat(3,1fr)}.qmain{flex-direction:column}.board{gap:5px}}
+</style>
+</head>
+<body>
+
+<!-- ================= SETUP ================= -->
+<div id="setup" class="screen">
+  <h1 class="logo">🎯 <span>Mathe-Jeopardy</span></h1>
+  <p class="sub">Rechnen im Alltag · Kopfrechnen · Geometrie · Prozent · Knobeln – für Klasse 5 bis 10</p>
+
+  <div id="resumeBox" class="resume hidden">
+    <span style="font-size:1.6rem">💾</span>
+    <div style="flex:1"><b>Ein Spiel ist noch nicht fertig.</b><br><small id="resumeInfo" style="color:var(--muted)"></small></div>
+    <button class="btn" style="background:var(--ok);color:#052e16" onclick="resumeGame()">▶ Weiterspielen</button>
+    <button class="btn" onclick="discardSave()">Verwerfen</button>
+  </div>
+
+  <div class="panel">
+    <h2><span class="num">1</span> Schwierigkeitsgrad wählen</h2>
+    <div class="levels" id="levels"></div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="num">2</span> Gruppen</h2>
+    <div class="row">
+      <span style="font-weight:800;color:var(--muted);margin-right:4px">Anzahl:</span>
+      <div class="row" id="gcount"></div>
+      <button class="btn" style="margin-left:auto" onclick="funNames()">🎲 Lustige Namen</button>
+    </div>
+    <div class="groups" id="ginputs"></div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="num">3</span> Spielregeln</h2>
+    <div class="opts">
+      <div class="opt"><div>⏱️ <b>Zeitlimit</b><small>Countdown bei jeder Frage</small></div>
+        <select id="optTimer"><option value="0">aus</option><option value="1" selected>normal</option><option value="1.5">mehr Zeit</option><option value="2">doppelte Zeit</option></select></div>
+      <div class="opt"><div>➖ <b>Minuspunkte</b><small>Falsche Antwort kostet Punkte</small></div><button class="tog" id="optMinus"></button></div>
+      <div class="opt"><div>🙋 <b>Übernehmen</b><small>Bei Fehler darf eine andere Gruppe antworten</small></div><button class="tog on" id="optSteal"></button></div>
+      <div class="opt"><div>🍀 <b>Glücksfelder</b><small>2 versteckte Felder mit doppelten Punkten</small></div><button class="tog on" id="optLucky"></button></div>
+      <div class="opt"><div>🔊 <b>Soundeffekte</b><small>Töne bei Richtig, Falsch, Zeit</small></div><button class="tog on" id="optSound"></button></div>
+    </div>
+  </div>
+
+  <button class="start" onclick="startGame()">🚀 Spiel starten</button>
+  <p class="sub" style="font-size:.85rem">Tipp: Mit <b>F11</b> bzw. dem ⛶-Knopf im Spiel geht's in den Vollbildmodus – ideal für Beamer &amp; Smartboard.</p>
+</div>
+
+<!-- ================= SPIEL ================= -->
+<div id="game" class="screen hidden">
+  <div class="top">
+    <div class="title">🎯 <span>Mathe-Jeopardy</span></div>
+    <div class="badge" id="lvlBadge"></div>
+    <div class="tools">
+      <button class="btn" onclick="rerollOpen()" title="Alle noch nicht gespielten Felder bekommen neue Aufgaben">🔄 Neue Aufgaben</button>
+      <button class="btn" onclick="toggleMusic()" id="musicBtn" title="Hintergrundmusik (Internet nötig)">🎵</button>
+      <button class="btn" onclick="toggleSound()" id="soundBtn" title="Soundeffekte">🔊</button>
+      <button class="btn" onclick="toggleFS()" title="Vollbild">⛶</button>
+      <button class="btn" onclick="endGame(true)" title="Spiel beenden und Siegerehrung zeigen">🏁 Beenden</button>
+      <button class="btn" onclick="toSetup()" title="Zurück zu den Einstellungen">⚙️</button>
+    </div>
+  </div>
+  <div class="scores" id="scores"></div>
+  <div class="board" id="board"></div>
+</div>
+
+<!-- ================= FRAGE ================= -->
+<div id="modal" class="hidden">
+  <div class="qbox" id="qbox">
+    <div class="qhead">
+      <span class="qcat" id="qCat"></span>
+      <span class="qpts" id="qPts"></span>
+      <span class="lucky hidden" id="qLucky">🍀 Glücksfeld – doppelte Punkte!</span>
+      <span class="qturn" id="qTurn"></span>
+    </div>
+    <div class="qmain">
+      <div class="timer" id="timer">
+        <svg width="120" height="120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.12)" stroke-width="10" fill="none"/>
+          <circle id="tRing" cx="60" cy="60" r="52" stroke="#fbbf24" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+        <div class="tnum" id="tNum"></div>
+      </div>
+      <div class="qtext" id="qText"></div>
+    </div>
+    <div class="hint hidden" id="qHint"></div>
+    <div class="answer hidden" id="qAns">
+      <div class="al">Lösung</div><div class="av" id="qAnsV"></div><div class="aw" id="qAnsW"></div>
+    </div>
+    <div class="qbtns" id="qBtns"></div>
+    <div class="steal hidden" id="qSteal"></div>
+  </div>
+</div>
+
+<!-- ================= ENDE ================= -->
+<div id="end" class="screen hidden">
+  <h1 class="logo">🏆 <span>Siegerehrung</span></h1>
+  <div class="podium" id="podium"></div>
+  <div class="rest" id="rest"></div>
+  <div class="row" style="justify-content:center">
+    <button class="start" onclick="rematch()">🔁 Revanche (neue Aufgaben)</button>
+    <button class="btn big b-ghost" onclick="toSetup()">⚙️ Neues Spiel einstellen</button>
+  </div>
+</div>
+
+<canvas id="confetti"></canvas>
+<audio id="bgMusic" loop preload="none"><source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" type="audio/mpeg"></audio>
+
+<script>
+/* ================= AUFGABEN-GENERATOR =================
+   Jede Vorlage hat einen Bereich min–max auf der Stufe s (1–9).
+   s = Schwierigkeitsgrad (1–5) + Zeile (0–4)  →  Grad 1: s 1–5, Grad 5: s 5–9
+   Rückgabe: { q: Frage, a: Lösung, w: Lösungsweg, h: Tipp (optional) }          */
+const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const P = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => { const x = arr.slice(); for (let i = x.length - 1; i > 0; i--) { const j = R(0, i); [x[i], x[j]] = [x[j], x[i]]; } return x; };
+const de = (x, d = 2) => { const v = Math.round(x * 10 ** d) / 10 ** d; return v.toLocaleString('de-DE', { maximumFractionDigits: d }).replace(/-/g, '−'); };
+const eur = x => (Math.round(x * 100) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/-/g, '−') + '&nbsp;€';
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const lcm = (a, b) => a * b / gcd(a, b);
+const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const frR = (a, b) => { if (b < 0) { a = -a; b = -b; } const g = gcd(a, b) || 1; a /= g; b /= g; if (b === 1) return de(a); return (a < 0 ? '−' : '') + fr(Math.abs(a), b); };
+const N = x => x < 0 ? `(−${de(-x)})` : de(x);
+const hm = m => { m = ((m % 1440) + 1440) % 1440; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}&nbsp;Uhr`; };
+const dur = m => [Math.floor(m / 60) ? `${Math.floor(m / 60)} h` : '', m % 60 ? `${m % 60} min` : ''].filter(Boolean).join(' ') || '0 min';
+const NAMES = ['Lea', 'Ben', 'Mia', 'Elias', 'Emma', 'Noah', 'Sofia', 'Finn', 'Aylin', 'Luca', 'Hanna', 'Yusuf', 'Lina', 'Jonas', 'Zeynep', 'Paul', 'Amira', 'Leon', 'Ella', 'Milan'];
+const toRoman = n => { const m = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let r = ''; for (const [v, s] of m) while (n >= v) { r += s; n -= v; } return r; };
+
+const TPL = { k: [], a: [], g: [], z: [], r: [] };
+function T(c, id, min, max, fn) { TPL[c].push({ id, min, max, fn }); }
+
+/* ---------------------------------------------------------- 🧠 KOPFRECHNEN */
+T('k', 'add', 1, 3, s => {
+  let a, b; const op = P(['+', '−']);
+  if (s === 1) { a = R(23, 79); b = R(12, 49); } else if (s === 2) { a = R(234, 899); b = R(46, 189); } else { a = R(1250, 8900); b = R(367, 1980); }
+  if (b % 10 === 0) b++;
+  if (op === '−' && b > a) [a, b] = [b, a];
+  const res = op === '+' ? a + b : a - b, t = b - b % 10;
+  return { q: `Berechne: <b>${de(a)} ${op} ${de(b)}</b>`, a: de(res),
+    w: op === '+' ? `Schrittweise: ${de(a)} + ${de(t)} = ${de(a + t)}, dann + ${b % 10} = ${de(res)}` : `Schrittweise: ${de(a)} − ${de(t)} = ${de(a - t)}, dann − ${b % 10} = ${de(res)}` };
+});
+T('k', 'mal', 1, 3, s => {
+  let a, b; if (s === 1) { a = R(3, 9); b = R(4, 9); } else if (s === 2) { a = R(11, 19); b = R(3, 9); } else { a = R(21, 49); b = R(3, 9); }
+  const w = a > 10 ? `Zerlegen: ${a - a % 10} · ${b} + ${a % 10} · ${b} = ${(a - a % 10) * b} + ${(a % 10) * b} = ${a * b}` : `Einmaleins: ${a} · ${b} = ${a * b}`;
+  return { q: `Berechne: <b>${a} · ${b}</b>`, a: de(a * b), w };
+});
+T('k', 'div', 1, 4, s => {
+  let b, q; if (s === 1) { b = R(3, 9); q = R(3, 9); } else if (s === 2) { b = R(4, 9); q = R(11, 19); } else if (s === 3) { b = R(11, 15); q = R(6, 15); } else { b = R(12, 25); q = R(11, 40); }
+  const a = b * q;
+  return { q: `Berechne: <b>${de(a)} : ${b}</b>`, a: de(q), w: `Umkehraufgabe: ${b} · ${q} = ${de(a)}`, h: 'Denke an die Umkehraufgabe: Welche Zahl mal ' + b + ' ergibt ' + de(a) + '?' };
+});
+T('k', 'pvs', 2, 6, s => {
+  let q, res, w;
+  if (s <= 3) { const a = R(5, 30), b = R(3, 9), c = R(3, 9); q = `${a} + ${b} · ${c}`; res = a + b * c; w = `Punkt vor Strich: ${b} · ${c} = ${b * c}, dann ${a} + ${b * c} = ${res}`; }
+  else if (s === 4) { const a = R(2, 9), b = R(2, 9), c = R(3, 8), e = R(2, 6), d = e * R(2, 8); q = `(${a} + ${b}) · ${c} − ${d} : ${e}`; res = (a + b) * c - d / e; w = `Klammer: ${a + b} · ${c} = ${(a + b) * c}; Punkt: ${d} : ${e} = ${d / e}; Strich: ${(a + b) * c} − ${d / e} = ${res}`; }
+  else { const a = R(3, 9), b = R(2, 6), c = R(7, 12), d = R(10, 40), inn = b - c; q = `${d} − ${a} · (${b} − ${c})`; res = d - a * inn; w = `Klammer: ${b} − ${c} = ${de(inn)}; Punkt: ${a} · ${N(inn)} = ${de(a * inn)}; Strich: ${d} − ${N(a * inn)} = ${de(res)}`; }
+  return { q: `Berechne: <b>${q}</b>`, a: de(res), w, h: 'Klammer zuerst, dann Punkt ( · : ) vor Strich ( + − ).' };
+});
+T('k', 'dez', 3, 6, s => {
+  let q, res, w;
+  if (s === 3) { let x = R(12, 89) / 10, y = R(12, 89) / 10; const op = P(['+', '−']); if (op === '−' && y > x) [x, y] = [y, x]; res = op === '+' ? x + y : x - y; q = `${de(x)} ${op} ${de(y)}`; w = 'Komma unter Komma schreiben und wie gewohnt rechnen.'; }
+  else if (s === 4) { const f = P([10, 100, 1000]), k = String(f).length - 1; if (Math.random() < .5) { const a = R(101, 999) / 100; res = a * f; q = `${de(a)} · ${de(f)}`; w = `Mal ${de(f)}: Komma um ${k} Stelle${k > 1 ? 'n' : ''} nach rechts.`; } else { const b = R(12, 9999); res = b / f; q = `${de(b)} : ${de(f)}`; w = `Geteilt durch ${de(f)}: Komma um ${k} Stelle${k > 1 ? 'n' : ''} nach links.`; } }
+  else if (s === 5) { const a = R(2, 9), b = R(2, 9); res = a * b / 100; q = `${de(a / 10)} · ${de(b / 10)}`; w = `${a} · ${b} = ${a * b}; zusammen 2 Nachkommastellen → ${de(res)}`; }
+  else { const b = R(2, 9), k = R(3, 12), dv = b / 10; res = k; q = `${de(dv * k)} : ${de(dv)}`; w = `Beide Zahlen mal 10: ${de(dv * k * 10)} : ${b} = ${k}`; }
+  return { q: `Berechne: <b>${q}</b>`, a: de(res, 4), w, h: 'Achte auf das Komma!' };
+});
+T('k', 'neg', 4, 9, s => {
+  let q, res, w;
+  if (s === 4) { const a = R(5, 20), b = R(3, 25); q = `−${a} + ${b}`; res = b - a; w = `Zahlenstrahl: Start bei −${a}, dann ${b} nach rechts → ${de(res)}`; }
+  else if (s === 5) { const a = R(3, 12), b = R(3, 12), t = R(1, 3); if (t === 1) { q = `(−${a}) · ${b}`; res = -a * b; } else if (t === 2) { q = `(−${a}) · (−${b})`; res = a * b; } else { q = `${de(-a * b)} : ${b}`; res = -a; } w = 'Gleiche Vorzeichen → plus, verschiedene Vorzeichen → minus.'; }
+  else if (s === 6) { const a = R(4, 15), b = R(6, 20), c = R(2, 12); q = `−${a} − (−${b}) + ${c}`; res = -a + b + c; w = `Minus und Minus wird Plus: −${a} + ${b} + ${c} = ${de(res)}`; }
+  else { const a = R(2, 9), b = R(2, 9), c = R(2, 9), d = R(2, 6); q = `(−${a}) · ${b} − (−${c}) · ${d}`; res = -a * b + c * d; w = `(−${a}) · ${b} = −${a * b}; (−${c}) · ${d} = −${c * d}; −${a * b} − (−${c * d}) = −${a * b} + ${c * d} = ${de(res)}`; }
+  return { q: `Berechne: <b>${q}</b>`, a: de(res), w, h: 'Gleiche Vorzeichen → +, verschiedene Vorzeichen → −' };
+});
+T('k', 'pot', 5, 9, s => {
+  let q, res, w;
+  if (s === 5) { const a = R(11, 20); q = `${a}²`; res = a * a; w = `${a}² = ${a} · ${a} = ${res}`; }
+  else if (s === 6) { if (Math.random() < .5) { const a = R(11, 20); q = `√${a * a}`; res = a; w = `${a} · ${a} = ${a * a}, also √${a * a} = ${a}`; } else { const n = R(4, 8); q = `2<sup>${n}</sup>`; res = 2 ** n; w = `${Array(n).fill(2).join(' · ')} = ${res}`; } }
+  else if (s === 7) { const a = R(2, 9), b = R(2, 9); q = `${a}² + ${b}²`; res = a * a + b * b; w = `${a * a} + ${b * b} = ${res}`; }
+  else {
+    const t = R(1, 4);
+    if (t === 1) { const a = R(2, 5); q = `(−${a})³`; res = -(a ** 3); w = `(−${a}) · (−${a}) · (−${a}) = ${de(res)} – ungerade Hochzahl, also negativ`; }
+    else if (t === 2) { const a = R(2, 9); q = `${de(a / 10)}²`; res = a * a / 100; w = `${a} · ${a} = ${a * a}; 2 Nachkommastellen → ${de(res)}`; }
+    else if (t === 3) { const a = R(2, 9); q = `√${de(a * a / 100)}`; res = a / 10; w = `${de(a / 10)} · ${de(a / 10)} = ${de(a * a / 100)}`; }
+    else { const n = R(2, 4); return { q: `Berechne: <b>10<sup>${n}</sup> · 10<sup>${n + 1}</sup></b>`, a: `10<sup>${2 * n + 1}</sup> = ${de(10 ** (2 * n + 1))}`, w: `Gleiche Basis: Hochzahlen addieren: ${n} + ${n + 1} = ${2 * n + 1}` }; }
+  }
+  return { q: `Berechne: <b>${q}</b>`, a: de(res, 4), w, h: 'a² bedeutet a · a' };
+});
+T('k', 'bruch', 5, 9, s => {
+  let q, a, w;
+  if (s === 5) { const n = P([5, 6, 7, 8, 9, 10, 12]), x = R(1, n - 2), y = R(1, n - 1 - x); q = `${fr(x, n)} + ${fr(y, n)}`; a = frR(x + y, n); w = `Gleicher Nenner – Zähler addieren: ${fr(x + y, n)}${gcd(x + y, n) > 1 ? ', dann kürzen' : ''}`; }
+  else if (s === 6) {
+    const [n1, n2] = P([[2, 3], [2, 5], [3, 4], [4, 6], [2, 7], [3, 5], [4, 5], [6, 8]]), x = R(1, n1 - 1), y = R(1, n2 - 1), L = lcm(n1, n2), X = x * L / n1, Y = y * L / n2;
+    if (Math.random() < .5) { q = `${fr(x, n1)} + ${fr(y, n2)}`; a = frR(X + Y, L); w = `Hauptnenner ${L}: ${fr(X, L)} + ${fr(Y, L)} = ${fr(X + Y, L)}`; }
+    else { const [A, B, an, bn, ad, bd] = X >= Y ? [X, Y, x, y, n1, n2] : [Y, X, y, x, n2, n1]; q = `${fr(an, ad)} − ${fr(bn, bd)}`; a = frR(A - B, L); w = `Hauptnenner ${L}: ${fr(A, L)} − ${fr(B, L)} = ${fr(A - B, L)}`; }
+  }
+  else if (s === 7) { const a1 = R(1, 5), b1 = R(a1 + 1, 9), a2 = R(1, 5), b2 = R(a2 + 1, 9); q = `${fr(a1, b1)} · ${fr(a2, b2)}`; a = frR(a1 * a2, b1 * b2); w = `Zähler · Zähler und Nenner · Nenner: ${fr(a1 * a2, b1 * b2)}, dann kürzen`; }
+  else { const a1 = R(1, 7), b1 = R(a1 + 1, 9), a2 = R(1, 7), b2 = R(a2 + 1, 9); q = `${fr(a1, b1)} : ${fr(a2, b2)}`; a = frR(a1 * b2, b1 * a2); w = `Mit dem Kehrwert malnehmen: ${fr(a1, b1)} · ${fr(b2, a2)} = ${fr(a1 * b2, b1 * a2)}, dann kürzen`; }
+  return { q: `Berechne und kürze: <b>${q}</b>`, a, w, h: s >= 8 ? 'Geteilt durch einen Bruch = mal den Kehrwert.' : s === 7 ? 'Zähler mal Zähler, Nenner mal Nenner.' : 'Plus und Minus nur bei gleichem Nenner!' };
+});
+T('k', 'geschickt', 3, 6, s => {
+  let q, res, w;
+  if (s === 3) { const b = R(11, 39); q = `4 · ${b} · 25`; res = 100 * b; w = `Geschickt tauschen: 4 · 25 = 100, dann 100 · ${b} = ${de(res)}`; }
+  else if (s === 4) { const b = P([12, 16, 24, 28, 32, 36, 44]); q = `25 · ${b}`; res = 25 * b; w = `${b} = 4 · ${b / 4}, und 25 · 4 = 100 → 100 · ${b / 4} = ${de(res)}`; }
+  else if (s === 5) { const b = R(3, 9), a = P([99, 98, 49, 19, 29, 39]), up = Math.ceil(a / 10) * 10; res = a * b; q = `${a} · ${b}`; w = `${a} = ${up} − ${up - a}: ${up} · ${b} − ${up - a} · ${b} = ${up * b} − ${(up - a) * b} = ${res}`; }
+  else { const b = R(12, 49), a = P([101, 102, 51, 21, 31]), dn = Math.floor(a / 10) * 10; res = a * b; q = `${a} · ${b}`; w = `${a} = ${dn} + ${a - dn}: ${de(dn * b)} + ${de((a - dn) * b)} = ${de(res)}`; }
+  return { q: `Rechne geschickt im Kopf: <b>${q}</b>`, a: de(res), w, h: 'Zerlege eine Zahl oder tausche geschickt.' };
+});
+T('k', 'zehnerpot', 8, 9, s => {
+  if (s === 8) { const a = R(2, 4), b = R(1, 2), m = R(2, 5), n = R(1, 4); return { q: `Berechne: <b>(${a} · 10<sup>${m}</sup>) · (${b} · 10<sup>${n}</sup>)</b>`, a: `${a * b} · 10<sup>${m + n}</sup>`, w: `Zahlen malnehmen: ${a} · ${b} = ${a * b}; Hochzahlen addieren: ${m} + ${n} = ${m + n}`, h: '10³ · 10² = 10⁵' }; }
+  const a = R(2, 9), m = R(3, 6), b = P([2, 4, 5]), n = R(1, m - 1);
+  return { q: `Berechne: <b>(${a * b} · 10<sup>${m}</sup>) : (${b} · 10<sup>${n}</sup>)</b>`, a: `${a} · 10<sup>${m - n}</sup> = ${de(a * 10 ** (m - n))}`, w: `${a * b} : ${b} = ${a}; Hochzahlen subtrahieren: ${m} − ${n} = ${m - n}`, h: '10⁵ : 10² = 10³' };
+});
+T('k', 'term', 7, 9, s => {
+  if (s === 7) { const a = R(2, 6), b = R(1, 9), x = R(-5, -1), res = a * x - b; return { q: `Berechne den Wert von <b>${a}x − ${b}</b> für <b>x = ${de(x)}</b>.`, a: de(res), w: `${a} · ${N(x)} − ${b} = ${de(a * x)} − ${b} = ${de(res)}`, h: 'Setze die negative Zahl in Klammern ein.' }; }
+  if (s === 8) { const a = R(2, 4), b = R(1, 5), x = P([-3, -2, -1, 2, 3]), res = a * x * x - b * x; return { q: `Berechne den Wert von <b>${a}x² − ${b}x</b> für <b>x = ${de(x)}</b>.`, a: de(res), w: `${a} · ${N(x)}² − ${b} · ${N(x)} = ${a} · ${x * x} − ${N(b * x)} = ${de(res)}`, h: 'Erst die Hochzahl, dann Punkt vor Strich.' }; }
+  const B = P([20, 30, 40, 50, 60, 70]), d = R(1, 4);
+  return { q: `Rechne geschickt: <b>${B + d} · ${B - d}</b>`, a: de(B * B - d * d), w: `3. binomische Formel: (${B} + ${d}) · (${B} − ${d}) = ${B}² − ${d}² = ${de(B * B)} − ${d * d} = ${de(B * B - d * d)}`, h: '(a + b)(a − b) = a² − b²' };
+});
+
+/* ---------------------------------------------------------- 🛒 ALLTAG & GELD */
+const FOOD = [{ n: 'Döner', e: 'Ein', p: [6.5, 7, 7.5] }, { n: 'Pizza', e: 'Eine', p: [8.5, 9, 9.5] }, { n: 'Kugel Eis', e: 'Eine', p: [1.5, 1.8, 2] }, { n: 'Portion Pommes', e: 'Eine', p: [3.5, 4] }, { n: 'Burger', e: 'Ein', p: [5.5, 6.5] }, { n: 'Brezel', e: 'Eine', p: [0.9, 1.1] }, { n: 'Dürüm', e: 'Ein', p: [7.5, 8] }, { n: 'Falafel-Tasche', e: 'Eine', p: [5.5, 6] }, { n: 'Crêpe', e: 'Ein', p: [3.5, 4.5] }];
+const DRINK = [{ n: 'Ayran', p: [1.5, 2] }, { n: 'Cola', p: [2.2, 2.5] }, { n: 'Wasser', p: [1.2, 1.5] }, { n: 'Apfelschorle', p: [2, 2.3] }, { n: 'Eistee', p: [1.8, 2.1] }];
+T('a', 'imbiss', 1, 4, s => {
+  const f = P(FOOD), d = P(DRINK);
+  if (s === 1) { const p = Math.ceil(P(f.p)), n = R(2, 5); return { q: `${f.e} ${f.n} kostet ${eur(p)}. Wie viel kosten ${n} Stück?`, a: eur(n * p), w: `${n} · ${p} € = ${n * p} €` }; }
+  if (s === 2) { const p = P(f.p), n = R(2, 6); return { q: `${f.e} ${f.n} kostet ${eur(p)}. Ihr bestellt ${n} Stück. Was müsst ihr bezahlen?`, a: eur(n * p), w: `${n} · ${eur(p)} = ${eur(n * p)}`, h: 'Rechne zuerst mit ganzen Euro, dann mit den Cent.' }; }
+  if (s === 3) { const p = P(f.p), dp = P(d.p), n = R(2, 4), m = R(1, 3), tot = n * p + m * dp, note = [10, 20, 50, 100].find(x => x > tot); return { q: `Ihr bestellt ${n}× ${f.n} (je ${eur(p)}) und ${m}× ${d.n} (je ${eur(dp)}). Ihr bezahlt mit einem ${note}-€-Schein. Wie viel Rückgeld gibt es?`, a: eur(note - tot), w: `${n} · ${eur(p)} + ${m} · ${eur(dp)} = ${eur(tot)}; ${note} € − ${eur(tot)} = ${eur(note - tot)}` }; }
+  const k = R(3, 6), p = P(f.p), dp = P(d.p), tip = k * P([0.5, 1]), each = p + dp + tip / k;
+  return { q: `${k} Freunde bestellen jeder ${f.e.toLowerCase()}${f.e === 'Ein' ? 'en' : ''} ${f.n} (${eur(p)}) und ein Getränk (${d.n}, ${eur(dp)}). Dazu geben sie zusammen ${eur(tip)} Trinkgeld. Sie teilen gerecht. Wie viel zahlt jeder?`, a: eur(each), w: `Gesamt: ${k} · (${eur(p)} + ${eur(dp)}) + ${eur(tip)} = ${eur(k * (p + dp) + tip)}; geteilt durch ${k} = ${eur(each)}` };
+});
+T('a', 'muenzen', 1, 3, s => {
+  const coins = s === 1 ? [[2, '2 €'], [1, '1 €'], [0.5, '50 ct']] : [[2, '2 €'], [1, '1 €'], [0.5, '50 ct'], [0.2, '20 ct'], [0.1, '10 ct'], [0.05, '5 ct']];
+  const pick = shuffle(coins).slice(0, s === 1 ? 2 : s === 2 ? 3 : 4); let tot = 0;
+  const parts = pick.map(([v, n]) => { const k = R(2, s === 3 ? 7 : 5); tot += k * v; return `${k} × ${n}`; });
+  return { q: `${P(NAMES)} leert die Spardose: ${parts.join(', ')}. Wie viel Geld ist das zusammen?`, a: eur(tot), w: pick.map(([v], i) => parts[i]).join(' + ') + ' = ' + eur(tot), h: '100 ct = 1 €' };
+});
+T('a', 'einkauf', 1, 4, s => {
+  if (s === 1) { const a = R(2, 5), b = R(1, 4); return { q: `Du kaufst ein Heft für ${a} € und einen Stift für ${b} €. Du bezahlst mit 10 €. Wie viel Rückgeld bekommst du?`, a: eur(10 - a - b), w: `${a} € + ${b} € = ${a + b} €; 10 € − ${a + b} € = ${10 - a - b} €` }; }
+  if (s === 2) { const p = P([0.35, 0.4, 0.45, 0.5, 0.55]), n = R(4, 10); return { q: `Ein Brötchen kostet ${eur(p)}. Du kaufst ${n} Brötchen. Wie viel kostet das?`, a: eur(n * p), w: `${n} · ${eur(p)} = ${eur(n * p)}` }; }
+  if (s === 3) { const L = shuffle([['Milch', 1.19], ['Brot', 2.49], ['Butter', 2.29], ['Äpfel', 2.99], ['Käse', 3.49], ['Nudeln', 0.99], ['Saft', 1.79], ['Joghurt', 0.59]]).slice(0, 3); const tot = L.reduce((x, y) => x + y[1], 0); return { q: `Einkauf: ${L.map(x => `${x[0]} ${eur(x[1])}`).join(', ')}. Wie viel kostet alles zusammen?`, a: eur(tot), w: L.map(x => eur(x[1])).join(' + ') + ' = ' + eur(tot), h: 'Tipp: 0,99 € ≈ 1 € − 1 ct' }; }
+  const it = P([['Eine Flasche Wasser'], ['Ein Joghurt'], ['Ein Müsliriegel']]), sp = P([0.69, 0.79, 0.89]), n = P([6, 8, 10]), pack = Math.round(n * sp * P([0.7, 0.75, 0.8]) * 10) / 10 - 0.01;
+  return { q: `${it[0]} kostet einzeln ${eur(sp)}. Die ${n}er-Packung kostet ${eur(pack)}. Wie viel sparst du mit der Packung?`, a: eur(n * sp - pack), w: `${n} · ${eur(sp)} = ${eur(n * sp)}; ${eur(n * sp)} − ${eur(pack)} = ${eur(n * sp - pack)}` };
+});
+T('a', 'zeit', 2, 5, s => {
+  if (s === 2) { const st = R(6 * 12 + 1, 7 * 12 + 10) * 5, d = P([15, 20, 25, 35, 40, 45]); return { q: `Der Schulbus fährt um ${hm(st)} ab und braucht ${d} Minuten. Wann kommt er an?`, a: hm(st + d), w: `${hm(st)} + ${d} min = ${hm(st + d)}`, h: '1 Stunde = 60 Minuten' }; }
+  if (s === 3) { const st = R(17, 20) * 60 + P([0, 15, 30, 45]), d = R(95, 150); return { q: `Ein Film beginnt um ${hm(st)} und dauert ${d} Minuten. Wann ist er zu Ende?`, a: hm(st + d), w: `${d} min = ${dur(d)}; ${hm(st)} + ${dur(d)} = ${hm(st + d)}`, h: 'Rechne die Minuten zuerst in Stunden und Minuten um.' }; }
+  if (s === 4) { const st = R(8 * 60, 14 * 60), d = R(40, 170); return { q: `Training von ${hm(st)} bis ${hm(st + d)}. Wie lange dauert es?`, a: dur(d), w: `Bis zur nächsten vollen Stunde zählen, dann weiter: zusammen ${d} min = ${dur(d)}` }; }
+  const st = R(21, 23) * 60 + R(0, 11) * 5, d = R(30, 66) * 5;
+  return { q: `Ein Nachtzug fährt um ${hm(st)} ab. Die Fahrt dauert ${dur(d)}. Wann kommt er an?`, a: hm(st + d), w: `Über Mitternacht (24:00 = 0:00) weiterzählen: ${hm(st)} + ${dur(d)} = ${hm(st + d)}` };
+});
+T('a', 'sparen', 2, 5, s => {
+  const n = P(NAMES), it = P(['ein Fahrrad', 'eine Spielkonsole', 'Kopfhörer', 'ein Skateboard', 'ein Handy', 'ein Konzertticket']);
+  if (s === 2) { const r = R(3, 8), w = R(4, 10); return { q: `${n} spart jede Woche ${r} €. Wie viel hat ${n} nach ${w} Wochen gespart?`, a: eur(r * w), w: `${w} · ${r} € = ${r * w} €` }; }
+  if (s === 3) { const r = P([5, 10, 15, 20]), w = R(5, 16); return { q: `${n} möchte ${it} für ${r * w} € kaufen und spart jede Woche ${r} €. Wie viele Wochen dauert das?`, a: `${w} Wochen`, w: `${r * w} € : ${r} € = ${w}` }; }
+  if (s === 4) { const st = R(2, 8) * 10, r = P([8, 10, 12, 15]), w = R(5, 12); return { q: `${n} hat schon ${st} € und spart jede Woche ${r} € dazu. ${it[0].toUpperCase() + it.slice(1)} kostet ${st + r * w} €. Nach wie vielen Wochen reicht das Geld?`, a: `${w} Wochen`, w: `Es fehlen ${st + r * w} € − ${st} € = ${r * w} €; ${r * w} € : ${r} € = ${w}` }; }
+  const t = P([20, 25, 30, 40, 50]), p = P([10, 20, 40]);
+  return { q: `${n} bekommt ${t} € Taschengeld im Monat. Es wird um ${p} % erhöht. Wie viel bekommt ${n} jetzt?`, a: eur(t * (1 + p / 100)), w: `${p} % von ${t} € = ${eur(t * p / 100)}; ${t} € + ${eur(t * p / 100)} = ${eur(t * (1 + p / 100))}` };
+});
+T('a', 'dreisatz', 3, 6, s => {
+  if (s === 3) { const [it, un] = P([['Hefte', [1.2, 1.5, 0.8, 1.25]], ['Brezeln', [0.9, 1.1, 1.2]], ['Busfahrkarten', [1.8, 2.5, 2.2]], ['Kugeln Eis', [1.5, 1.8, 2]]]), u = P(un), n = R(2, 4), m = R(5, 9); return { q: `${n} ${it} kosten ${eur(n * u)}. Wie viel kosten ${m} ${it}?`, a: eur(m * u), w: `1 Stück: ${eur(n * u)} : ${n} = ${eur(u)}; ${m} Stück: ${m} · ${eur(u)} = ${eur(m * u)}`, h: 'Rechne zuerst den Preis für 1 Stück aus.' }; }
+  if (s === 4) { const [it, g] = P([['Nudeln', [200, 400, 500]], ['Mehl', [300, 400, 600]], ['Hackfleisch', [400, 500, 600]]]), a = P(g), t = P([2, 6, 8, 10]); return { q: `Ein Rezept für 4 Personen braucht ${a} g ${it}. Wie viel braucht man für ${t} Personen?`, a: `${de(a * t / 4)} g`, w: `1 Person: ${a} g : 4 = ${de(a / 4)} g; ${t} Personen: ${t} · ${de(a / 4)} g = ${de(a * t / 4)} g` }; }
+  if (s === 5) { const pl = P([1.69, 1.75, 1.79, 1.85]), l1 = R(5, 9), l2 = R(10, 40); return { q: `${l1} Liter Benzin kosten ${eur(l1 * pl)}. Wie viel kosten ${l2} Liter?`, a: eur(l2 * pl), w: `1 Liter: ${eur(l1 * pl)} : ${l1} = ${eur(pl)}; ${l2} · ${eur(pl)} = ${eur(l2 * pl)}` }; }
+  const opts = [[3, 8, 4], [4, 9, 6], [2, 12, 3], [6, 10, 4], [5, 12, 6], [4, 15, 6], [8, 6, 12]], [w1, d1, w2] = P(opts);
+  return { q: `${w1} Maler brauchen ${d1} Tage, um eine Schule zu streichen. Wie lange brauchen ${w2} Maler (gleiches Tempo)?`, a: `${de(w1 * d1 / w2)} Tage`, w: `Antiproportional: 1 Maler bräuchte ${w1} · ${d1} = ${w1 * d1} Tage; ${w1 * d1} : ${w2} = ${de(w1 * d1 / w2)} Tage`, h: 'Mehr Maler → weniger Tage!' };
+});
+const SHOP = [['Ein Paar Sneaker', 'die Sneaker'], ['Ein Hoodie', 'der Hoodie'], ['Ein Rucksack', 'der Rucksack'], ['Eine Jeans', 'die Jeans'], ['Ein Videospiel', 'das Videospiel'], ['Eine Jacke', 'die Jacke'], ['Ein Kopfhörer', 'der Kopfhörer']];
+T('a', 'rabatt', 4, 9, s => {
+  const [it, art] = P(SHOP);
+  if (s <= 5) { const p = s === 4 ? P([10, 20, 25, 50]) : P([15, 30, 40, 35]), pr = R(4, s === 4 ? 12 : 20) * 10, r = pr * p / 100; return { q: `${it} kostet ${eur(pr)}. Im Sale gibt es ${p} % Rabatt. Wie viel ${art === 'die Sneaker' ? 'kosten' : 'kostet'} ${art} jetzt?`, a: eur(pr - r), w: `${p} % von ${eur(pr)} = ${eur(r)}; ${eur(pr)} − ${eur(r)} = ${eur(pr - r)}`, h: p % 10 === 0 ? '10 % = durch 10 teilen' : '25 % = ein Viertel; 5 % = Hälfte von 10 %' }; }
+  if (s === 6) { const p = P([20, 25, 30, 40, 50]), o = R(4, 16) * 10, n = o * (1 - p / 100); return { q: `Im Sale ${art === 'die Sneaker' ? 'kosten' : 'kostet'} ${art} nur noch ${eur(n)}. Das sind ${p} % weniger als vorher. Wie teuer ${art === 'die Sneaker' ? 'waren' : 'war'} ${art} vorher?`, a: eur(o), w: `${eur(n)} sind ${100 - p} %. 100 % = ${eur(n)} : ${de((100 - p) / 100)} = ${eur(o)}`, h: `Der neue Preis entspricht ${100 - p} %.` }; }
+  if (s <= 8) { const n = R(5, 40) * 10; return { q: `Ein Händler verkauft ${art.replace(/^(der|die|das) /, '')} für ${eur(n)} netto. Dazu kommen 19 % Mehrwertsteuer. Wie hoch ist der Endpreis?`, a: eur(n * 1.19), w: `${eur(n)} · 1,19 = ${eur(n * 1.19)}` }; }
+  const pr = R(5, 20) * 10;
+  return { q: `${it} kostet ${eur(pr)}. Zuerst gibt es 20 % Rabatt, an der Kasse nochmal 10 % auf den neuen Preis. Was zahlst du am Ende?`, a: eur(pr * 0.8 * 0.9), w: `${eur(pr)} · 0,8 = ${eur(pr * 0.8)}; ${eur(pr * 0.8)} · 0,9 = ${eur(pr * 0.72)} (das sind 28 % Rabatt, nicht 30 %!)` };
+});
+T('a', 'tempo', 4, 9, s => {
+  if (s === 4) { const v = P([12, 15, 18, 20]), t = R(2, 4); return { q: `Ein Radfahrer fährt ${v} km pro Stunde. Wie weit kommt er in ${t} Stunden?`, a: `${v * t} km`, w: `${t} · ${v} km = ${v * t} km` }; }
+  if (s === 5) { const [v, m] = P([[18, 40], [15, 20], [24, 45], [30, 40], [12, 45], [12, 30], [18, 20], [24, 30]]), nm = P(NAMES); return { q: `${nm} fährt mit dem E-Roller ${v} km/h. Wie viele Kilometer schafft ${nm} in ${m} Minuten?`, a: `${de(v * m / 60)} km`, w: `${m} min = ${de(m / 60)} h; ${v} km · ${de(m / 60)} = ${de(v * m / 60)} km`, h: '60 min = 1 h' }; }
+  if (s === 6) { const v = P([60, 80, 90, 100, 120]), t = R(2, 4); return { q: `Ein Auto fährt ${v * t} km in ${t} Stunden. Wie schnell fährt es im Durchschnitt?`, a: `${v} km/h`, w: `${v * t} km : ${t} h = ${v} km/h` }; }
+  const v = P([60, 80, 100, 120]), f = P([1.5, 2.5, 0.75, 1.25]), d = v * f;
+  return { q: `Ein Bus fährt im Durchschnitt ${v} km/h. Wie lange braucht er für ${de(d)} km?`, a: dur(Math.round(f * 60)), w: `${de(d)} km : ${v} km/h = ${de(f)} h = ${dur(Math.round(f * 60))}` };
+});
+T('a', 'tarif', 5, 9, s => {
+  if (s === 5) { const g = P([4.99, 7.99, 9.99]), e = P([1.5, 2, 2.5]), n = R(2, 6); return { q: `Ein Handyvertrag kostet ${eur(g)} im Monat. Jedes zusätzliche GB kostet ${eur(e)}. Im Mai brauchst du ${n} GB extra. Was kostet der Mai?`, a: eur(g + n * e), w: `${eur(g)} + ${n} · ${eur(e)} = ${eur(g + n * e)}` }; }
+  const diff = P([5, 10]), k = R(3, 8), f = diff * k, a = P([20, 25, 30]), b = a + diff, place = P(['Fitnessstudio', 'Kletterhalle', 'Schwimmbad-Abo']);
+  const q0 = `${place} A: ${f} € Anmeldegebühr + ${a} € pro Monat. ${place} B: keine Anmeldegebühr, aber ${b} € pro Monat.`;
+  if (s <= 7) return { q: `${q0} Nach wie vielen Monaten haben beide gleich viel gekostet?`, a: `nach ${k} Monaten`, w: `B kostet pro Monat ${diff} € mehr. ${f} € : ${diff} € = ${k} Monate (beide ${f + k * a} €)`, h: 'Wie viel teurer ist B pro Monat?' };
+  return { q: `${q0} Ab welchem Monat ist A insgesamt günstiger?`, a: `ab dem ${k + 1}. Monat`, w: `Gleichstand nach ${f} € : ${diff} € = ${k} Monaten, danach ist A billiger.` };
+});
+T('a', 'verbrauch', 6, 9, s => {
+  const v = P([5, 5.5, 6, 6.5, 7, 8]), d = P([200, 250, 300, 400, 500, 600]), l = v * d / 100, p = P([1.69, 1.75, 1.79, 1.85]);
+  if (s === 6) return { q: `Ein Auto verbraucht ${de(v)} Liter auf 100 km. Wie viele Liter braucht es für ${d} km?`, a: `${de(l)} l`, w: `${d} km = ${de(d / 100)} · 100 km; ${de(d / 100)} · ${de(v)} l = ${de(l)} l` };
+  if (s === 7) return { q: `Ein Auto verbraucht ${de(v)} l auf 100 km. Ein Liter kostet ${eur(p)}. Was kostet eine Fahrt über ${d} km?`, a: eur(l * p), w: `${de(l)} l · ${eur(p)} = ${eur(l * p)}` };
+  return { q: `Familie ${P(['Müller', 'Yilmaz', 'Schmidt', 'Novak'])} fährt in den Urlaub: ${d} km hin und genauso weit zurück. Das Auto braucht ${de(v)} l/100 km, der Liter kostet ${eur(p)}. Wie hoch sind die Spritkosten?`, a: eur(2 * l * p), w: `${2 * d} km → ${de(2 * l)} l; ${de(2 * l)} · ${eur(p)} = ${eur(2 * l * p)}` };
+});
+T('a', 'strom', 7, 8, s => {
+  const [dev, W] = P([['Föhn', 2000], ['Wasserkocher', 2000], ['Spielkonsole', 200, 'e'], ['Fernseher', 100], ['Gaming-PC', 400]].map(x => [(x[2] ? 'Eine ' : 'Ein ') + x[0], x[1]])), m = P([15, 30, 60, 120]), kwh = W / 1000 * m / 60 * 30;
+  if (s === 7) return { q: `${dev} hat ${W} Watt und läuft jeden Tag ${m} Minuten. Wie viele kWh verbraucht er in 30 Tagen?`, a: `${de(kwh)} kWh`, w: `${W} W = ${de(W / 1000)} kW; ${de(W / 1000)} kW · ${de(m / 60)} h · 30 = ${de(kwh)} kWh` };
+  return { q: `${dev} (${W} W) läuft jeden Tag ${m} Minuten. 1 kWh kostet 0,35 €. Was kostet das in 30 Tagen?`, a: eur(kwh * 0.35), w: `${de(kwh)} kWh · 0,35 € = ${eur(kwh * 0.35)}`, h: 'kWh = Kilowatt · Stunden' };
+});
+T('a', 'zins', 7, 9, s => {
+  const K = P([500, 800, 1000, 1500, 2000, 2500]), p = P([2, 2.5, 3, 4, 5]);
+  if (s === 7) return { q: `${P(NAMES)} legt ${eur(K)} für ein Jahr an. Der Zinssatz ist ${de(p)} %. Wie viele Zinsen gibt es?`, a: eur(K * p / 100), w: `${de(p)} % von ${eur(K)} = ${eur(K * p / 100)}` };
+  if (s === 8) { const m = P([3, 6, 9]); return { q: `${eur(K)} werden ${m} Monate lang zu ${de(p)} % (pro Jahr) angelegt. Wie viele Zinsen gibt es?`, a: eur(K * p / 100 * m / 12), w: `Jahreszinsen ${eur(K * p / 100)}; davon ${m}/12: ${eur(K * p / 100 * m / 12)}` }; }
+  const K2 = K * (1 + p / 100) ** 2;
+  return { q: `${eur(K)} werden 2 Jahre lang zu ${de(p)} % angelegt. Die Zinsen bleiben auf dem Konto (Zinseszins). Wie viel Geld ist nach 2 Jahren auf dem Konto?`, a: eur(K2), w: `${eur(K)} · ${de(1 + p / 100, 3)} · ${de(1 + p / 100, 3)} = ${eur(K2)}` };
+});
+T('a', 'karte', 6, 9, s => {
+  if (s === 6) { const c = R(2, 8); return { q: `Auf einer Wanderkarte (Maßstab 1 : 25 000) ist ein Weg ${c} cm lang. Wie lang ist er in Wirklichkeit?`, a: `${de(c * 0.25)} km`, w: `${c} cm · 25 000 = ${de(c * 25000)} cm = ${de(c * 250)} m = ${de(c * 0.25)} km`, h: '100 000 cm = 1 km' }; }
+  if (s === 7) { const sc = P([50000, 100000]), c = R(5, 19) / 2; return { q: `Karte im Maßstab 1 : ${de(sc)}. Zwei Orte liegen ${de(c)} cm auseinander. Wie weit ist das in Wirklichkeit?`, a: `${de(c * sc / 100000)} km`, w: `${de(c)} cm · ${de(sc)} = ${de(c * sc)} cm = ${de(c * sc / 100000)} km` }; }
+  const sc = P([100000, 200000, 250000]), c = R(2, 12), km = c * sc / 100000;
+  return { q: `Zwei Städte sind ${de(km)} km voneinander entfernt. Wie viele cm sind das auf einer Karte im Maßstab 1 : ${de(sc)}?`, a: `${c} cm`, w: `${de(km)} km = ${de(km * 100000)} cm; ${de(km * 100000)} : ${de(sc)} = ${c} cm` };
+});
+T('a', 'schnitt', 4, 6, s => {
+  const n = P(NAMES);
+  if (s === 4) { const m = R(3, 8), a = R(1, m - 1), b = R(1, m - 1), v = shuffle([m - a, m + a, m - b, m + b]); return { q: `${n} joggt an vier Tagen: ${v.join(' km, ')} km. Wie viele Kilometer sind das im Durchschnitt pro Tag?`, a: `${m} km`, w: `(${v.join(' + ')}) : 4 = ${4 * m} : 4 = ${m} km`, h: 'Alles addieren, dann durch die Anzahl teilen.' }; }
+  if (s === 5) { const v = Array.from({ length: 5 }, () => R(1, 5)), sum = v.reduce((a, b) => a + b); return { q: `${n} hat diese Noten: ${v.join(', ')}. Wie lautet der Notendurchschnitt?`, a: de(sum / 5), w: `${v.join(' + ')} = ${sum}; ${sum} : 5 = ${de(sum / 5)}` }; }
+  const x = R(6, 9), y = x + 1, need = 5 * y - 4 * x;
+  return { q: `${n} hat in 4 Tests im Schnitt ${x} Punkte. Wie viele Punkte braucht ${n} im 5. Test, damit der Schnitt genau ${y} Punkte ist?`, a: `${need} Punkte`, w: `Bisher: 4 · ${x} = ${4 * x}; nötig: 5 · ${y} = ${5 * y}; ${5 * y} − ${4 * x} = ${need}` };
+});
+
+/* ---------------------------------------------------------- 📐 GRÖSSEN & GEOMETRIE */
+const UNITS = [
+  [1, 'm', 'cm', 100, () => R(2, 9)], [1, 'kg', 'g', 1000, () => R(2, 9)], [1, '€', 'ct', 100, () => R(2, 9)], [1, 'min', 's', 60, () => R(2, 6)], [1, 'cm', 'mm', 10, () => R(2, 9)],
+  [2, 'm', 'cm', 100, () => R(11, 49) / 10], [2, 'kg', 'g', 1000, () => R(11, 49) / 10], [2, 'h', 'min', 60, () => R(2, 5)], [2, 'cm', 'mm', 10, () => R(11, 49) / 2],
+  [3, 'm', 'km', 0.001, () => R(12, 98) * 100], [3, 'g', 'kg', 0.001, () => R(5, 19) * 50], [3, 'ct', '€', 0.01, () => R(105, 995)], [3, 'mm', 'cm', 0.1, () => R(15, 95)],
+  [4, 'km', 'm', 1000, () => R(2, 95) / 100], [4, 'h', 'min', 60, () => P([0.25, 0.5, 0.75, 1.25, 1.5, 2.25])], [4, 't', 'kg', 1000, () => R(12, 85) / 10], [4, 'l', 'ml', 1000, () => P([0.25, 0.5, 1.5, 2.5, 0.75])],
+  [5, 'm²', 'dm²', 100, () => R(2, 9)], [5, 'dm²', 'cm²', 100, () => R(3, 30) / 2], [5, 'cm²', 'mm²', 100, () => R(2, 12)], [5, 'ml', 'l', 0.001, () => R(1, 9) * 250],
+  [6, 'm²', 'cm²', 10000, () => P([0.5, 1.5, 2, 0.25, 3])], [6, 'ha', 'm²', 10000, () => P([1, 2, 3, 0.5, 1.5])], [6, 'dm²', 'm²', 0.01, () => R(15, 95) * 10],
+  [7, 'dm³', 'cm³', 1000, () => R(12, 45) / 10], [7, 'm³', 'l', 1000, () => P([1, 2, 0.5, 1.5, 3])], [7, 'cm³', 'l', 0.001, () => R(5, 48) * 100], [7, 'km/h', 'm/s', 1 / 3.6, () => P([18, 36, 54, 72, 90, 108])]
+];
+T('g', 'einheit', 1, 9, s => {
+  const [, u1, u2, f, gen] = P(UNITS.filter(u => u[0] === Math.min(s, 7))), v = gen(), res = v * f;
+  const w = f >= 1 ? `1 ${u1} = ${de(f, 4)} ${u2}, also ${de(v, 4)} · ${de(f, 4)}` : `1 ${u2} = ${de(1 / f, 4)} ${u1}, also ${de(v, 4)} : ${de(1 / f, 4)}`;
+  return { q: `Rechne um: <b>${de(v, 4)} ${u1} = ? ${u2}</b>`, a: `${de(res, 4)} ${u2}`, w: `${w} = ${de(res, 4)} ${u2}` };
+});
+T('g', 'formen', 1, 3, s => {
+  const L = [
+    ['Wie viele Ecken hat ein Würfel?', '8'], ['Wie viele Kanten hat ein Würfel?', '12'], ['Wie viele Flächen hat ein Quader?', '6'], ['Wie viele Ecken hat ein Sechseck?', '6'],
+    ['Wie heißt ein Winkel mit genau 90°?', 'rechter Winkel'], ['Wie heißt ein Winkel, der größer als 90° und kleiner als 180° ist?', 'stumpfer Winkel'],
+    ['Wie heißt ein Viereck mit vier gleich langen Seiten und vier rechten Winkeln?', 'Quadrat'], ['Wie groß ist die Winkelsumme in jedem Dreieck?', '180°'],
+    ['Wie viele Ecken hat eine Pyramide mit quadratischer Grundfläche?', '5'], ['Wie viele Kanten hat eine dreiseitige Pyramide (Tetraeder)?', '6'],
+    ['Wie heißt ein Viereck, bei dem gegenüberliegende Seiten parallel sind?', 'Parallelogramm'], ['Wie heißt die Strecke vom Mittelpunkt eines Kreises bis zum Rand?', 'Radius'],
+    ['Wie groß ist ein Vollwinkel?', '360°'], ['Wie viele Symmetrieachsen hat ein Quadrat?', '4'], ['Wie viele Symmetrieachsen hat ein Rechteck (kein Quadrat)?', '2']
+  ];
+  const [q, a] = P(L.slice(s === 1 ? 0 : 4, s === 1 ? 9 : L.length));
+  return { q, a, w: 'Stell dir die Figur vor oder skizziere sie.' };
+});
+T('g', 'rechteck', 1, 4, s => {
+  if (s === 1) { const a = R(3, 9), b = R(2, 8); return { q: `Ein Rechteck ist ${a} cm lang und ${b} cm breit. Wie groß ist der Umfang?`, a: `${2 * a + 2 * b} cm`, w: `u = 2 · ${a} cm + 2 · ${b} cm = ${2 * a + 2 * b} cm`, h: 'Umfang = alle Seiten zusammen' }; }
+  if (s === 2) { const a = R(4, 12), b = R(3, 9); return { q: `Ein Rechteck ist ${a} cm lang und ${b} cm breit. Wie groß ist der Flächeninhalt?`, a: `${a * b} cm²`, w: `A = ${a} cm · ${b} cm = ${a * b} cm²`, h: 'Fläche = Länge · Breite' }; }
+  if (s === 3) { const a = R(4, 12), b = R(3, 9); return { q: `Ein rechteckiges Beet hat eine Fläche von ${a * b} m². Es ist ${a} m lang. Wie breit ist es?`, a: `${b} m`, w: `${a * b} m² : ${a} m = ${b} m` }; }
+  const a = R(4, 15), b = R(2, 12), u = 2 * (a + b);
+  return { q: `Ein Rechteck hat einen Umfang von ${u} cm. Eine Seite ist ${a} cm lang. Wie lang ist die andere Seite?`, a: `${b} cm`, w: `Halber Umfang: ${u} : 2 = ${a + b} cm; ${a + b} − ${a} = ${b} cm` };
+});
+T('g', 'winkel', 2, 6, s => {
+  if (s === 2) { const a = R(30, 80), b = R(20, 150 - a); return { q: `In einem Dreieck ist α = ${a}° und β = ${b}°. Wie groß ist γ?`, a: `${180 - a - b}°`, w: `180° − ${a}° − ${b}° = ${180 - a - b}°`, h: 'Winkelsumme im Dreieck: 180°' }; }
+  if (s === 3) { if (Math.random() < .5) { const a = R(25, 155); return { q: `Zwei Winkel liegen nebeneinander an einer Geraden (Nebenwinkel). Einer ist ${a}° groß. Wie groß ist der andere?`, a: `${180 - a}°`, w: `Nebenwinkel ergänzen sich zu 180°: 180° − ${a}° = ${180 - a}°` }; } const g = R(10, 70) * 2; return { q: `Ein gleichschenkliges Dreieck hat an der Spitze einen Winkel von ${g}°. Wie groß ist jeder Basiswinkel?`, a: `${(180 - g) / 2}°`, w: `(180° − ${g}°) : 2 = ${(180 - g) / 2}°`, h: 'Die beiden Basiswinkel sind gleich groß.' }; }
+  if (s === 4) { let a, b, c, d; do { a = R(60, 120); b = R(60, 120); c = R(50, 130); d = 360 - a - b - c; } while (d < 30 || d > 170); return { q: `In einem Viereck sind drei Winkel ${a}°, ${b}° und ${c}° groß. Wie groß ist der vierte Winkel?`, a: `${d}°`, w: `360° − ${a}° − ${b}° − ${c}° = ${d}°`, h: 'Winkelsumme im Viereck: 360°' }; }
+  if (s === 5) { const n = R(5, 8); return { q: `Wie groß ist die Summe aller Innenwinkel in einem ${n}-Eck?`, a: `${(n - 2) * 180}°`, w: `Ein ${n}-Eck lässt sich in ${n - 2} Dreiecke zerlegen: ${n - 2} · 180° = ${(n - 2) * 180}°`, h: 'Zerlege das Vieleck in Dreiecke.' }; }
+  const n = P([5, 6, 8, 9, 10, 12]);
+  return { q: `Wie groß ist ein Innenwinkel in einem regelmäßigen ${n}-Eck?`, a: `${(n - 2) * 180 / n}°`, w: `Summe: ${n - 2} · 180° = ${(n - 2) * 180}°; ${(n - 2) * 180}° : ${n} = ${(n - 2) * 180 / n}°` };
+});
+T('g', 'quadrat', 3, 6, s => {
+  if (s === 3) { const a = R(3, 12); return { q: `Ein Quadrat hat eine Seitenlänge von ${a} cm. Wie groß ist sein Flächeninhalt?`, a: `${a * a} cm²`, w: `A = ${a} cm · ${a} cm = ${a * a} cm²` }; }
+  if (s === 4) { const a = R(3, 15); return { q: `Ein Quadrat hat einen Umfang von ${4 * a} cm. Wie lang ist eine Seite?`, a: `${a} cm`, w: `${4 * a} cm : 4 = ${a} cm` }; }
+  if (s === 5) { const a = R(4, 12); return { q: `Ein Quadrat hat einen Flächeninhalt von ${a * a} cm². Wie groß ist sein Umfang?`, a: `${4 * a} cm`, w: `Seite: √${a * a} = ${a} cm; u = 4 · ${a} cm = ${4 * a} cm` }; }
+  const a = R(2, 6);
+  return { q: `Ein Würfel hat ein Volumen von ${a ** 3} cm³. Wie lang ist eine Kante?`, a: `${a} cm`, w: `${a} · ${a} · ${a} = ${a ** 3}, also ist die Kante ${a} cm lang.` };
+});
+T('g', 'quader', 4, 9, s => {
+  if (s === 4) { const a = R(2, 6); return { q: `Ein Würfel hat eine Kantenlänge von ${a} cm. Wie groß ist sein Volumen?`, a: `${a ** 3} cm³`, w: `V = ${a} · ${a} · ${a} = ${a ** 3} cm³` }; }
+  const a = R(2, 10), b = R(2, 8), c = R(2, 6);
+  if (s === 5) return { q: `Ein Quader ist ${a} cm lang, ${b} cm breit und ${c} cm hoch. Wie groß ist sein Volumen?`, a: `${a * b * c} cm³`, w: `V = ${a} · ${b} · ${c} = ${a * b * c} cm³`, h: 'V = Länge · Breite · Höhe' };
+  if (s === 6) return { q: `Ein Quader ist ${a} cm lang, ${b} cm breit und ${c} cm hoch. Wie groß ist seine Oberfläche?`, a: `${2 * (a * b + a * c + b * c)} cm²`, w: `O = 2 · (${a}·${b} + ${a}·${c} + ${b}·${c}) = 2 · ${a * b + a * c + b * c} = ${2 * (a * b + a * c + b * c)} cm²`, h: 'Ein Quader hat 6 Flächen – je zwei sind gleich.' };
+  const l = P([50, 60, 80, 100]), w = P([30, 40]), h = P([30, 40, 50]);
+  if (s === 7) return { q: `Ein Aquarium ist ${l} cm lang, ${w} cm breit und ${h} cm hoch. Wie viele Liter passen hinein?`, a: `${de(l * w * h / 1000)} l`, w: `${l} · ${w} · ${h} = ${de(l * w * h)} cm³ = ${de(l * w * h / 1000)} l`, h: '1 l = 1 dm³ = 1000 cm³' };
+  const f = h - 10;
+  return { q: `Ein Aquarium ist ${l} cm lang und ${w} cm breit. Es wird ${f} cm hoch mit Wasser gefüllt. Wie viele Liter Wasser sind das?`, a: `${de(l * w * f / 1000)} l`, w: `${l} · ${w} · ${f} = ${de(l * w * f)} cm³ = ${de(l * w * f / 1000)} l` };
+});
+T('g', 'flaeche', 4, 7, s => {
+  if (s === 4) { const g = R(2, 9) * 2, h = R(3, 12); return { q: `Ein Dreieck hat die Grundseite g = ${g} cm und die Höhe h = ${h} cm. Wie groß ist der Flächeninhalt?`, a: `${g * h / 2} cm²`, w: `A = ${g} · ${h} : 2 = ${g * h / 2} cm²`, h: 'Dreieck: A = g · h : 2' }; }
+  if (s === 5) { const g = R(4, 15), h = R(3, 12); return { q: `Ein Parallelogramm hat die Grundseite ${g} cm und die Höhe ${h} cm. Wie groß ist der Flächeninhalt?`, a: `${g * h} cm²`, w: `A = g · h = ${g} · ${h} = ${g * h} cm²` }; }
+  if (s === 6) { const a = R(6, 14), c = a - 2 * R(1, 2), h = R(3, 10); return { q: `Ein Trapez hat die parallelen Seiten a = ${a} cm und c = ${c} cm und die Höhe h = ${h} cm. Wie groß ist der Flächeninhalt?`, a: `${(a + c) / 2 * h} cm²`, w: `A = (${a} + ${c}) : 2 · ${h} = ${(a + c) / 2} · ${h} = ${(a + c) / 2 * h} cm²`, h: 'Trapez: A = (a + c) : 2 · h' }; }
+  const a = R(8, 14), b = R(5, 9), q = R(2, 4);
+  return { q: `Aus einem rechteckigen Garten (${a} m × ${b} m) wird in einer Ecke ein quadratisches Stück (${q} m × ${q} m) für einen Teich abgetrennt. Wie groß ist die restliche Fläche?`, a: `${a * b - q * q} m²`, w: `${a} · ${b} − ${q} · ${q} = ${a * b} − ${q * q} = ${a * b - q * q} m²` };
+});
+T('g', 'kreis', 6, 9, s => {
+  if (s === 6) { const d = R(2, 20); return { q: `Ein Kreis hat den Durchmesser d = ${d} cm. Wie groß ist sein Umfang? (π ≈ 3,14)`, a: `${de(3.14 * d)} cm`, w: `u = π · d = 3,14 · ${d} = ${de(3.14 * d)} cm` }; }
+  if (s === 7) { const r = R(2, 10); return { q: `Ein Kreis hat den Radius r = ${r} cm. Wie groß ist sein Flächeninhalt? (π ≈ 3,14)`, a: `${de(3.14 * r * r)} cm²`, w: `A = π · r² = 3,14 · ${r * r} = ${de(3.14 * r * r)} cm²` }; }
+  if (Math.random() < .5) { const d = P([24, 26, 28, 30, 32]); return { q: `Eine Pizza hat ${d} cm Durchmesser. Wie groß ist ihre Fläche? (π ≈ 3,14)`, a: `${de(3.14 * (d / 2) ** 2)} cm²`, w: `r = ${d / 2} cm; A = 3,14 · ${d / 2}² = 3,14 · ${(d / 2) ** 2} = ${de(3.14 * (d / 2) ** 2)} cm²`, h: 'Achtung: Radius = Durchmesser : 2' }; }
+  const d = R(2, 30);
+  return { q: `Ein Fahrradreifen hat einen Umfang von ${de(3.14 * d * 10)} cm. Wie groß ist sein Durchmesser? (π ≈ 3,14)`, a: `${d * 10} cm`, w: `d = u : π = ${de(3.14 * d * 10)} : 3,14 = ${d * 10} cm` };
+});
+const TRIP = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [12, 16, 20], [7, 24, 25], [15, 20, 25]];
+T('g', 'pyth', 7, 9, s => {
+  const [a, b, c] = P(TRIP);
+  if (s === 7) return { q: `Ein rechtwinkliges Dreieck hat die Katheten a = ${a} cm und b = ${b} cm. Wie lang ist die Hypotenuse c?`, a: `${c} cm`, w: `c² = ${a}² + ${b}² = ${a * a} + ${b * b} = ${c * c}; c = √${c * c} = ${c} cm`, h: 'Satz des Pythagoras: a² + b² = c²' };
+  if (s === 8) return { q: `In einem rechtwinkligen Dreieck ist die Hypotenuse c = ${c} cm und eine Kathete a = ${a} cm. Wie lang ist die andere Kathete b?`, a: `${b} cm`, w: `b² = ${c}² − ${a}² = ${c * c} − ${a * a} = ${b * b}; b = ${b} cm`, h: 'b² = c² − a²' };
+  if (Math.random() < .5) return { q: `Eine ${c} m lange Leiter lehnt an einer Wand. Der Fuß der Leiter steht ${a} m von der Wand entfernt. In welcher Höhe berührt die Leiter die Wand?`, a: `${b} m`, w: `h² = ${c}² − ${a}² = ${c * c - a * a}; h = ${b} m` };
+  return { q: `Ein rechteckiges Fußballfeld für Kinder ist ${b * 4} m lang und ${a * 4} m breit. Wie lang ist die Diagonale?`, a: `${c * 4} m`, w: `d² = ${b * 4}² + ${a * 4}² = ${(b * 4) ** 2 + (a * 4) ** 2}; d = ${c * 4} m` };
+});
+T('g', 'zylinder', 8, 9, s => {
+  const r = R(2, 5), h = P([8, 10, 12, 15]), V = 3.14 * r * r * h;
+  if (s === 8) return { q: `Eine Dose (Zylinder) hat den Radius ${r} cm und die Höhe ${h} cm. Wie groß ist ihr Volumen? (π ≈ 3,14)`, a: `${de(V)} cm³`, w: `V = π · r² · h = 3,14 · ${r * r} · ${h} = ${de(V)} cm³`, h: 'Zylinder: V = π · r² · h' };
+  return { q: `Eine zylinderförmige Vase hat innen den Durchmesser ${2 * r} cm und ist ${h} cm hoch. Passen 0,5 Liter Wasser hinein? Wie viel ml fasst sie? (π ≈ 3,14)`, a: `${de(V)} ml → ${V >= 500 ? 'ja' : 'nein'}`, w: `r = ${r} cm; V = 3,14 · ${r * r} · ${h} = ${de(V)} cm³ = ${de(V)} ml` };
+});
+T('g', 'schatten', 8, 9, s => {
+  const a = P([1, 1.5, 2]), sa = P([0.5, 0.8, 1.2, 1.5, 2]), k = R(4, 10), st = sa * k;
+  return { q: `Ein ${de(a)} m hoher Stab wirft einen ${de(sa)} m langen Schatten. Ein Baum wirft zur gleichen Zeit einen ${de(st)} m langen Schatten. Wie hoch ist der Baum?`, a: `${de(a * k)} m`, w: `Der Baumschatten ist ${k}-mal so lang (${de(st)} : ${de(sa)} = ${k}); also ist der Baum ${k} · ${de(a)} m = ${de(a * k)} m hoch.`, h: 'Strahlensatz: Höhe und Schatten wachsen im gleichen Verhältnis.' };
+});
+
+/* ---------------------------------------------------------- 🔢 ZAHLEN & PROZENT */
+T('z', 'folge', 1, 9, s => {
+  let t = [], nxt, rule;
+  if (s === 1) { const a = R(1, 10), d = R(2, 9); t = [0, 1, 2, 3].map(i => a + i * d); nxt = a + 4 * d; rule = `immer + ${d}`; }
+  else if (s === 2) { if (Math.random() < .5) { const a = R(60, 99), d = R(3, 9); t = [0, 1, 2, 3].map(i => a - i * d); nxt = a - 4 * d; rule = `immer − ${d}`; } else { const a = R(1, 5); t = [0, 1, 2, 3].map(i => a * 2 ** i); nxt = a * 16; rule = 'immer · 2'; } }
+  else if (s === 3) { if (Math.random() < .5) { const a = R(1, 4); t = [0, 1, 2, 3].map(i => a * 3 ** i); nxt = a * 81; rule = 'immer · 3'; } else { const a = R(1, 10), u = R(4, 9), v = R(1, 3); t = [a, a + u, a + u - v, a + 2 * u - v, a + 2 * u - 2 * v]; nxt = a + 3 * u - 2 * v; rule = `abwechselnd + ${u} und − ${v}`; } }
+  else if (s === 4) { const a = R(1, 10); t = [a, a + 1, a + 3, a + 6, a + 10]; nxt = a + 15; rule = 'der Abstand wächst: +1, +2, +3, +4, +5'; }
+  else if (s === 5) { if (Math.random() < .5) { const k = R(1, 6); t = [0, 1, 2, 3].map(i => (k + i) ** 2); nxt = (k + 4) ** 2; rule = `Quadratzahlen: ${k}², ${k + 1}², …`; } else { const a = P([96, 160, 192, 224, 320]); t = [a, a / 2, a / 4, a / 8]; nxt = a / 16; rule = 'immer : 2'; } }
+  else if (s === 6) { const a = R(1, 4), b = R(2, 5); t = [a, b]; for (let i = 0; i < 4; i++) t.push(t[t.length - 1] + t[t.length - 2]); nxt = t[5] + t[4]; rule = 'jede Zahl ist die Summe der beiden davor'; }
+  else if (s === 7) { const a = R(1, 5); t = [0, 1, 2, 3, 4].map(i => a * (-2) ** i); nxt = a * (-2) ** 5; rule = 'immer · (−2)'; }
+  else { const k = R(1, 3); t = [1, 2, 3, 4, 5].map(i => i * i + k); nxt = 36 + k; rule = `n² + ${k}: 1² + ${k}, 2² + ${k}, …`; }
+  return { q: `Setze die Zahlenfolge fort: <b>${t.map(x => de(x)).join(';&nbsp; ')}; &nbsp;…</b>`, a: de(nxt), w: `Regel: ${rule}`, h: 'Schau dir die Abstände zwischen den Zahlen an.' };
+});
+T('z', 'runden', 1, 3, s => {
+  if (s === 1) { const n = R(101, 999); return { q: `Runde <b>${n}</b> auf Zehner.`, a: de(Math.round(n / 10) * 10), w: `Einerziffer ${n % 10}: ${n % 10 >= 5 ? 'aufrunden' : 'abrunden'}`, h: '0–4 abrunden, 5–9 aufrunden' }; }
+  if (s === 2) { const n = R(1001, 99999); return { q: `Runde <b>${de(n)}</b> auf Hunderter.`, a: de(Math.round(n / 100) * 100), w: `Zehnerziffer ${Math.floor(n / 10) % 10}: ${Math.floor(n / 10) % 10 >= 5 ? 'aufrunden' : 'abrunden'}`, h: 'Schau auf die Zehnerziffer.' }; }
+  if (Math.random() < .5) { const n = R(10001, 999999); return { q: `Runde <b>${de(n)}</b> auf Tausender.`, a: de(Math.round(n / 1000) * 1000), w: `Hunderterziffer ${Math.floor(n / 100) % 10}: ${Math.floor(n / 100) % 10 >= 5 ? 'aufrunden' : 'abrunden'}` }; }
+  const x = R(1001, 99999) / 1000;
+  return { q: `Runde <b>${de(x, 3)}</b> auf eine Nachkommastelle (Zehntel).`, a: de(Math.round(x * 10) / 10, 1).replace(/^(\d+)$/, '$1,0'), w: `Zweite Nachkommastelle ${Math.floor(x * 100 + 1e-9) % 10}: ${Math.floor(x * 100 + 1e-9) % 10 >= 5 ? 'aufrunden' : 'abrunden'}` };
+});
+T('z', 'teiler', 2, 5, s => {
+  if (s === 2) { const n = R(100, 999), qs = String(n).split('').reduce((a, b) => a + +b, 0), d = P([3, 9]); return { q: `Ist <b>${n}</b> durch ${d} teilbar?`, a: qs % d === 0 ? 'Ja' : 'Nein', w: `Quersumme: ${String(n).split('').join(' + ')} = ${qs}. ${qs} ist ${qs % d === 0 ? '' : 'nicht '}durch ${d} teilbar.`, h: 'Quersummenregel!' }; }
+  if (s === 3) { const n = P([12, 18, 20, 24, 28, 30, 36, 40, 42]), d = []; for (let i = 1; i <= n; i++) if (n % i === 0) d.push(i); return { q: `Nenne alle Teiler von <b>${n}</b>.`, a: d.join(', '), w: `Teilerpaare: ${d.filter(x => x * x <= n).map(x => `${x}·${n / x}`).join(', ')}`, h: 'Suche Paare: 1 · ' + n + ', …' }; }
+  if (s === 4) { let x, y; do { x = R(2, 7); y = R(2, 7); } while (x === y || gcd(x, y) !== 1); const g = R(2, 12); return { q: `Bestimme den größten gemeinsamen Teiler: <b>ggT(${g * x}, ${g * y})</b>`, a: String(g), w: `${g * x} = ${g} · ${x}; ${g * y} = ${g} · ${y}`, h: 'Welche größte Zahl teilt beide?' }; }
+  const [a, b] = P([[4, 6], [6, 8], [6, 9], [8, 12], [9, 12], [10, 15], [12, 18], [4, 10], [6, 10], [12, 16], [8, 10]]);
+  return { q: `Bestimme das kleinste gemeinsame Vielfache: <b>kgV(${a}, ${b})</b>`, a: String(lcm(a, b)), w: `Vielfache von ${b}: ${[1, 2, 3, 4, 5, 6].map(i => i * b).filter(x => x <= lcm(a, b)).join(', ')} – ${lcm(a, b)} ist auch durch ${a} teilbar.`, h: 'Schreibe die Vielfachen der größeren Zahl auf.' };
+});
+T('z', 'anteil', 2, 5, s => {
+  if (s === 2) { const n = P([2, 3, 4, 5, 10]), N0 = n * R(3, 12); return { q: `Berechne ${fr(1, n)} von <b>${N0}</b>.`, a: de(N0 / n), w: `${N0} : ${n} = ${N0 / n}` }; }
+  if (s === 3) { const n = P([3, 4, 5, 8]), a = R(2, n - 1), N0 = n * R(3, 15); return { q: `Berechne ${fr(a, n)} von <b>${N0}</b>.`, a: de(N0 / n * a), w: `${N0} : ${n} = ${N0 / n}; ${N0 / n} · ${a} = ${N0 / n * a}`, h: 'Erst durch den Nenner teilen, dann mal den Zähler.' }; }
+  if (s === 4) { const y = P([20, 24, 25, 28, 30, 32]); let x; do { x = R(2, y - 2); } while (gcd(x, y) === 1); return { q: `In einer Klasse sind ${y} Kinder. ${x} davon fahren mit dem Bus. Welcher Anteil ist das? Gib einen gekürzten Bruch an.`, a: frR(x, y), w: `${fr(x, y)} gekürzt mit ${gcd(x, y)} = ${frR(x, y)}` }; }
+  const [a, b] = P([[1, 4], [3, 4], [1, 5], [2, 5], [3, 8], [1, 8], [7, 20], [3, 25], [9, 20], [5, 8], [4, 5]]);
+  return { q: `Schreibe ${fr(a, b)} als Dezimalzahl und in Prozent.`, a: `${de(a / b, 3)} = ${de(a / b * 100, 1)} %`, w: `${a} : ${b} = ${de(a / b, 3)}`, h: 'Erweitere auf Nenner 100 oder teile Zähler durch Nenner.' };
+});
+T('z', 'prozent', 3, 9, s => {
+  if (s === 3) { const p = P([10, 25, 50]), G = (p === 25 ? 4 : p === 50 ? 2 : 10) * R(3, 20); return { q: `Wie viel sind <b>${p} % von ${G}</b>?`, a: de(G * p / 100), w: p === 50 ? `50 % = die Hälfte: ${G} : 2` : p === 25 ? `25 % = ein Viertel: ${G} : 4` : `10 % = ein Zehntel: ${G} : 10`, h: '50 % = Hälfte, 25 % = Viertel, 10 % = Zehntel' }; }
+  if (s === 4) { const p = R(1, 9) * 5, G = R(2, 20) * 20; return { q: `Wie viel sind <b>${p} % von ${G} €</b>?`, a: eur(G * p / 100), w: `1 % = ${eur(G / 100)}; ${p} % = ${p} · ${eur(G / 100)} = ${eur(G * p / 100)}`, h: 'Rechne zuerst 1 % oder 10 % aus.' }; }
+  if (s === 5) { const G = P([20, 25, 40, 50]), p = P(G === 25 ? [20, 40, 60, 80] : [10, 20, 30, 40, 60, 80]), W = G * p / 100; return { q: `Von ${G} Kindern einer Stufe kommen ${W} mit dem Fahrrad. Wie viel Prozent sind das?`, a: `${p} %`, w: `${W} : ${G} = ${de(W / G)} = ${p} %` }; }
+  if (s === 6) { const p = P([10, 15, 20, 25, 30, 40]), G = R(4, 30) * 20, W = G * p / 100; return { q: `Bei einer Umfrage sagen ${p} % „Pizza“. Das sind ${W} Personen. Wie viele Personen wurden insgesamt befragt?`, a: `${G} Personen`, w: `${p} % ≙ ${W}; 1 % ≙ ${de(W / p)}; 100 % ≙ ${G}`, h: 'Dreisatz: von ' + p + ' % auf 1 % auf 100 %' }; }
+  const o = R(2, 20) * 20, p = P([5, 10, 15, 20, 25, 30]), up = Math.random() < .5, n = o * (1 + (up ? p : -p) / 100);
+  return { q: `Ein Konzertticket kostete ${eur(o)}, jetzt kostet es ${eur(n)}. Um wie viel Prozent hat sich der Preis ${up ? 'erhöht' : 'verringert'}?`, a: `um ${p} %`, w: `Änderung: ${eur(Math.abs(n - o))}; ${de(Math.abs(n - o))} : ${o} = ${de(p / 100)} = ${p} %`, h: 'Die Änderung im Verhältnis zum alten Preis.' };
+});
+T('z', 'gleichung', 4, 9, s => {
+  if (s === 4) { if (Math.random() < .5) { const x = R(3, 30), a = R(5, 40); return { q: `Löse: <b>x + ${a} = ${x + a}</b>`, a: `x = ${x}`, w: `| − ${a}: x = ${x + a} − ${a} = ${x}` }; } const x = R(3, 12), a = R(3, 9); return { q: `Löse: <b>${a}x = ${a * x}</b>`, a: `x = ${x}`, w: `| : ${a}: x = ${a * x} : ${a} = ${x}` }; }
+  if (s === 5) { const x = R(2, 12), a = R(2, 9), b = R(1, 20); return { q: `Löse: <b>${a}x + ${b} = ${a * x + b}</b>`, a: `x = ${x}`, w: `| − ${b}: ${a}x = ${a * x}; | : ${a}: x = ${x}`, h: 'Erst die Zahl ohne x wegbringen, dann teilen.' }; }
+  if (s === 6) { const x = R(3, 15), a = P([2, 3, 4, 5]), b = R(2, 12), w = { 2: 'Das Doppelte', 3: 'Das Dreifache', 4: 'Das Vierfache', 5: 'Das Fünffache' }[a]; return { q: `${w} einer Zahl, vermindert um ${b}, ergibt ${a * x - b}. Wie heißt die Zahl?`, a: String(x), w: `${a}x − ${b} = ${a * x - b} → ${a}x = ${a * x} → x = ${x}` }; }
+  if (s === 7) { let x, a, c, b, d; do { x = R(-5, 9); a = R(2, 9); c = R(1, 8); b = R(-10, 15); d = a * x + b - c * x; } while (a === c || b === 0 || d === 0); const pm = v => v < 0 ? `− ${-v}` : `+ ${v}`; return { q: `Löse: <b>${a}x ${pm(b)} = ${c === 1 ? '' : c}x ${pm(d)}</b>`, a: `x = ${de(x)}`, w: `| − ${c}x: ${a - c}x ${pm(b)} = ${de(d)}; | ${b < 0 ? '+ ' + (-b) : '− ' + b}: ${a - c}x = ${de(d - b)}; x = ${de(x)}`, h: 'Alle x auf eine Seite, alle Zahlen auf die andere.' }; }
+  let x, a, b, c, d; do { x = R(-4, 10); a = R(2, 6); b = R(1, 6); c = R(1, 6); d = x - a * (x + b) / c; } while (a === c || !Number.isInteger(d) || d <= 0);
+  return { q: `Löse: <b>${a}(x + ${b}) = ${c === 1 ? '' : c}(x − ${d})</b>`, a: `x = ${de(x)}`, w: `Ausmultiplizieren: ${a}x + ${a * b} = ${c}x − ${c * d}; ${a - c}x = ${de(-c * d - a * b)}; x = ${de(x)}`, h: 'Zuerst die Klammern ausmultiplizieren.' };
+});
+T('z', 'wkt', 5, 9, s => {
+  if (s === 5) { const [t, k] = P([['eine gerade Zahl', 3], ['eine Zahl größer als 4', 2], ['eine Primzahl', 3], ['eine Zahl, die durch 3 teilbar ist', 2], ['eine 6', 1], ['eine Zahl kleiner als 3', 2]]); return { q: `Du würfelst einmal mit einem normalen Würfel. Wie groß ist die Wahrscheinlichkeit für ${t}?`, a: frR(k, 6), w: `${k} günstige von 6 möglichen Ergebnissen: ${fr(k, 6)}${gcd(k, 6) > 1 ? ' = ' + frR(k, 6) : ''}`, h: 'günstige Ergebnisse : alle Ergebnisse' }; }
+  if (s === 6) { const r = R(2, 8), b = R(2, 8), g = R(1, 6), [c, k] = P([['rote', r], ['blaue', b], ['grüne', g]]), n = r + b + g; return { q: `In einer Tüte sind ${r} rote, ${b} blaue und ${g} grüne Gummibärchen. Du ziehst eins, ohne hinzusehen. Wie groß ist die Wahrscheinlichkeit für ein ${c.slice(0, -1)}s?`, a: frR(k, n), w: `${k} ${c} von ${n} insgesamt: ${fr(k, n)}${gcd(k, n) > 1 ? ' = ' + frR(k, n) : ''}` }; }
+  if (s === 7) { const [q, a, w] = P([['Du wirfst zwei Münzen. Wie groß ist die Wahrscheinlichkeit, zweimal Kopf zu bekommen?', fr(1, 4), 'KK, KZ, ZK, ZZ → 1 von 4'], ['Du wirfst zwei Münzen. Wie groß ist die Wahrscheinlichkeit für genau einmal Kopf?', fr(1, 2), 'KZ und ZK → 2 von 4'], ['Du würfelst mit zwei Würfeln. Wie groß ist die Wahrscheinlichkeit für die Augensumme 7?', fr(1, 6), '(1,6) (2,5) (3,4) (4,3) (5,2) (6,1) → 6 von 36'], ['Du würfelst mit zwei Würfeln. Wie groß ist die Wahrscheinlichkeit für einen Pasch?', fr(1, 6), '6 Päsche von 36 Möglichkeiten'], ['Du würfelst mit zwei Würfeln. Wie groß ist die Wahrscheinlichkeit für die Augensumme 12?', fr(1, 36), 'nur (6,6) → 1 von 36']]); return { q, a, w, h: 'Schreibe alle Möglichkeiten auf.' }; }
+  const r = R(1, 5), b = R(2, 6), n = r + b;
+  return { q: `In einer Urne liegen ${r} rote und ${b} blaue Kugeln. Du ziehst zweimal mit Zurücklegen. Wie groß ist die Wahrscheinlichkeit, zweimal Rot zu ziehen?`, a: frR(r * r, n * n), w: `${fr(r, n)} · ${fr(r, n)} = ${fr(r * r, n * n)}${gcd(r * r, n * n) > 1 ? ' = ' + frR(r * r, n * n) : ''}`, h: 'Pfadregel: entlang des Pfades multiplizieren.' };
+});
+T('z', 'roemisch', 1, 3, s => {
+  if (s <= 2) { const n = s === 1 ? R(4, 20) : R(21, 99); return { q: `Welche Zahl ist das? <b>${toRoman(n)}</b>`, a: String(n), w: 'I = 1, V = 5, X = 10, L = 50, C = 100. Steht ein kleineres Zeichen vor einem größeren, wird es abgezogen.' }; }
+  const n = P([R(1990, 2030), R(100, 999)]);
+  return { q: `Schreibe als römische Zahl: <b>${n}</b>`, a: toRoman(n), w: 'I = 1, V = 5, X = 10, L = 50, C = 100, D = 500, M = 1000', h: 'M = 1000, D = 500, C = 100' };
+});
+T('z', 'temperatur', 3, 5, s => {
+  if (s === 3) { const a = R(2, 12), b = R(2, 15); return { q: `Morgens ist es −${a} °C, mittags ${b} °C. Um wie viel Grad ist es wärmer geworden?`, a: `${a + b} °C`, w: `Von −${a} bis 0 sind ${a} Grad, von 0 bis ${b} sind ${b} Grad: ${a} + ${b} = ${a + b}`, h: 'Denke an ein Thermometer.' }; }
+  if (s === 4) { const b = R(2, 10), c = R(b + 2, b + 15); return { q: `Am Abend ist es ${b} °C. In der Nacht fällt die Temperatur um ${c} Grad. Wie kalt ist es dann?`, a: `${de(b - c)} °C`, w: `${b} − ${c} = ${de(b - c)}` }; }
+  const k = R(15, 80), e = R(20, 90), f = R(10, 60), res = -k + e - f;
+  return { q: `${P(NAMES)}s Konto steht bei −${k} €. Dann kommen ${e} € Lohn dazu und ${f} € werden abgebucht. Wie ist der neue Kontostand?`, a: eur(res), w: `−${k} + ${e} − ${f} = ${de(res)} €` };
+});
+T('z', 'wiss', 8, 9, s => {
+  const m = R(11, 98) / 10, n = R(5, 9);
+  if (s === 8) return { q: `Schreibe in wissenschaftlicher Schreibweise: <b>${de(m * 10 ** n, 0)}</b>`, a: `${de(m)} · 10<sup>${n}</sup>`, w: `Das Komma rückt ${n} Stellen nach links: ${de(m)} · 10<sup>${n}</sup>`, h: 'Form: Zahl zwischen 1 und 10 · 10 hoch …' };
+  const k = R(3, 6);
+  return { q: `Schreibe in wissenschaftlicher Schreibweise: <b>${de(m / 10 ** k, k + 2)}</b>`, a: `${de(m)} · 10<sup>−${k}</sup>`, w: `Das Komma rückt ${k} Stellen nach rechts → Hochzahl −${k}`, h: 'Kleine Zahlen → negative Hochzahl' };
+});
+
+/* ---------------------------------------------------------- 🧩 KNOBELN */
+T('r', 'zahl', 1, 5, s => {
+  const x = R(3, 15);
+  if (s === 1) { const a = R(5, 30); return { q: `Ich denke mir eine Zahl und addiere ${a}. Ich erhalte ${x + a}. Welche Zahl habe ich mir gedacht?`, a: String(x), w: `Rückwärts: ${x + a} − ${a} = ${x}` }; }
+  if (s === 2) { const a = R(3, 15); return { q: `Ich denke mir eine Zahl, verdopple sie und addiere ${a}. Ich erhalte ${2 * x + a}. Welche Zahl ist es?`, a: String(x), w: `Rückwärts: ${2 * x + a} − ${a} = ${2 * x}; ${2 * x} : 2 = ${x}`, h: 'Rechne rückwärts mit den Umkehraufgaben.' }; }
+  if (s === 3) { const a = R(2, 10); return { q: `Ich denke mir eine Zahl, nehme sie mal 3 und ziehe ${a} ab. Ich erhalte ${3 * x - a}. Welche Zahl ist es?`, a: String(x), w: `Rückwärts: ${3 * x - a} + ${a} = ${3 * x}; ${3 * x} : 3 = ${x}`, h: 'Rechne rückwärts mit den Umkehraufgaben.' }; }
+  if (s === 4) { const a = R(2, 12); return { q: `Ich denke mir eine Zahl, addiere ${a} und verdopple das Ergebnis. Ich erhalte ${2 * (x + a)}. Welche Zahl ist es?`, a: String(x), w: `Rückwärts: ${2 * (x + a)} : 2 = ${x + a}; ${x + a} − ${a} = ${x}` }; }
+  const a = 2 * R(1, 6);
+  return { q: `Ich denke mir eine Zahl, nehme sie mal 4, ziehe ${a} ab und halbiere das Ergebnis. Ich erhalte ${(4 * x - a) / 2}. Welche Zahl ist es?`, a: String(x), w: `Rückwärts: ${(4 * x - a) / 2} · 2 = ${4 * x - a}; + ${a} = ${4 * x}; : 4 = ${x}` };
+});
+T('r', 'alter', 2, 6, s => {
+  const [n1, n2] = shuffle(NAMES).slice(0, 2);
+  if (s === 2) { const d = R(2, 6), t = R(8, 14); return { q: `${n1} ist ${d} Jahre älter als ${n2}. Zusammen sind beide ${2 * t + d} Jahre alt. Wie alt ist ${n2}?`, a: `${t} Jahre`, w: `${2 * t + d} − ${d} = ${2 * t}; ${2 * t} : 2 = ${t}`, h: `Nimm zuerst die ${d} Jahre Unterschied weg.` }; }
+  if (s === 3) { const k = R(5, 14); return { q: `In ${k} Jahren ist ${n1} doppelt so alt wie heute. Wie alt ist ${n1} heute?`, a: `${k} Jahre`, w: `Alter + ${k} = 2 · Alter → Alter = ${k}` }; }
+  if (s === 4) { const c = R(8, 14); return { q: `Eine Mutter ist dreimal so alt wie ihr Kind. Zusammen sind sie ${4 * c} Jahre alt. Wie alt ist das Kind?`, a: `${c} Jahre`, w: `Kind = 1 Teil, Mutter = 3 Teile → 4 Teile = ${4 * c}; 1 Teil = ${c}`, h: 'Denke in Teilen: Kind 1 Teil, Mutter 3 Teile.' }; }
+  const son = R(5, 12), father = son + R(22, 32);
+  return { q: `Ein Vater ist ${father} Jahre alt, sein Sohn ${son}. In wie vielen Jahren ist der Vater genau doppelt so alt wie der Sohn?`, a: `in ${father - 2 * son} Jahren`, w: `${father} + x = 2 · (${son} + x) → x = ${father} − ${2 * son} = ${father - 2 * son}. Probe: ${father + father - 2 * son} = 2 · ${son + father - 2 * son}` };
+});
+T('r', 'zaun', 1, 5, s => {
+  if (s <= 2) { const d = P([2, 3, 4, 5]), n = R(3, s === 1 ? 6 : 12); return { q: `Ein gerader Zaun ist ${d * n} m lang. Alle ${d} m steht ein Pfosten – auch am Anfang und am Ende. Wie viele Pfosten sind es?`, a: `${n + 1} Pfosten`, w: `${d * n} : ${d} = ${n} Abstände → ${n + 1} Pfosten (einer mehr als Abstände)`, h: 'Zeichne es auf! Zähle die Pfosten.' }; }
+  if (s === 3) { const n = R(3, 8), m = R(2, 6); return { q: `Ein Baumstamm soll in ${n} Stücke gesägt werden. Jeder Schnitt dauert ${m} Minuten. Wie lange dauert das?`, a: `${(n - 1) * m} Minuten`, w: `Für ${n} Stücke braucht man ${n - 1} Schnitte: ${n - 1} · ${m} = ${(n - 1) * m} min`, h: 'Wie viele Schnitte brauchst du für 2 Stücke?' }; }
+  if (s === 4) { const d = P([2, 3, 4, 5]), a = d * R(3, 8); return { q: `Um ein quadratisches Feld mit ${a} m Seitenlänge kommt ein Zaun. Alle ${d} m steht ein Pfosten. Wie viele Pfosten braucht man?`, a: `${4 * a / d} Pfosten`, w: `Umfang ${4 * a} m : ${d} m = ${4 * a / d} – beim geschlossenen Zaun gibt es so viele Pfosten wie Abstände.` }; }
+  const k = R(2, 3), t = k * R(10, 20), tg = R(5, 9);
+  return { q: `Vom Erdgeschoss in den ${k}. Stock brauchst du ${t} Sekunden. Wie lange brauchst du (gleiches Tempo) vom Erdgeschoss in den ${tg}. Stock?`, a: `${tg * t / k} Sekunden`, w: `Bis in den ${k}. Stock sind es ${k} Treppen → ${t / k} s pro Treppe; ${tg} Treppen · ${t / k} s = ${tg * t / k} s`, h: 'Zähle die Treppen, nicht die Stockwerke.' };
+});
+T('r', 'schnecke', 3, 6, s => {
+  const h = R(8, s >= 5 ? 30 : 15), up = R(3, 6), dn = R(1, up - 1), days = h <= up ? 1 : Math.ceil((h - up) / (up - dn)) + 1;
+  return { q: `Eine Schnecke will eine ${h} m hohe Mauer hoch. Tagsüber klettert sie ${up} m hinauf, nachts rutscht sie ${dn} m hinunter. Am wievielten Tag ist sie oben?`, a: `am ${days}. Tag`, w: `Pro Tag + Nacht kommt sie ${up - dn} m weiter. Am letzten Tag schafft sie ${up} m auf einmal und rutscht nicht mehr: nach ${days - 1} Tagen ist sie bei ${(days - 1) * (up - dn)} m, am ${days}. Tag oben.`, h: 'Vorsicht: Am letzten Tag rutscht sie nicht mehr zurück!' };
+});
+T('r', 'beine', 1, 7, s => {
+  if (s <= 2) { const a = R(2, 6), b = R(2, 6); return { q: `Auf dem Hof sind ${a} Hühner und ${b} Hunde. Wie viele Beine sind das zusammen?`, a: `${2 * a + 4 * b} Beine`, w: `${a} · 2 + ${b} · 4 = ${2 * a} + ${4 * b} = ${2 * a + 4 * b}` }; }
+  if (s <= 4) { const a = R(2, 6), b = R(2, 5), c = R(1, 4); return { q: `Im Zoo-Terrarium leben ${a} Eidechsen, ${b} Vögel und ${c} Spinnen. Wie viele Beine haben alle zusammen?`, a: `${4 * a + 2 * b + 8 * c} Beine`, w: `${a} · 4 + ${b} · 2 + ${c} · 8 = ${4 * a + 2 * b + 8 * c}`, h: 'Spinnen haben 8 Beine.' }; }
+  const h = R(3, 15), k = R(3, 15), [A, a, B, b, x] = s === 7 ? ['Dreiräder', 3, 'Fahrräder', 2, 'Räder'] : ['Hühner', 2, 'Kaninchen', 4, 'Beine'];
+  return { q: `Auf einem ${s === 7 ? 'Spielplatz stehen' : 'Bauernhof leben'} ${A} und ${B}. Zusammen sind es ${h + k} ${s === 7 ? 'Fahrzeuge' : 'Köpfe'} und ${a * h + b * k} ${x}. Wie viele ${B} sind es?`, a: `${k} ${B}`, w: `Wären alle ${A}: ${(h + k) * a} ${x}. Es sind ${a * h + b * k}, also ${Math.abs(a * h + b * k - (h + k) * a)} ${x} ${b > a ? 'mehr' : 'weniger'}. Pro ${B.replace(/n$/, '')} ${Math.abs(b - a)} ${x} Unterschied → ${k} ${B}.`, h: 'Stell dir vor, alle wären ' + A + '.' };
+});
+T('r', 'hand', 4, 7, s => {
+  if (s <= 5) { const n = s === 4 ? R(4, 7) : R(8, 12); return { q: `Auf einer Party begrüßt jeder jeden mit genau einem Handschlag. Es sind ${n} Personen. Wie viele Handschläge gibt es?`, a: `${n * (n - 1) / 2}`, w: `Jeder gibt ${n - 1} anderen die Hand: ${n} · ${n - 1} = ${n * (n - 1)}, aber jeder Handschlag zählt doppelt → ${n * (n - 1) / 2}`, h: 'Mit kleinen Zahlen ausprobieren: 3 Personen?' }; }
+  if (s === 6) { const n = R(5, 10); return { q: `Bei einem Turnier spielt jede Mannschaft genau einmal gegen jede andere. Es gibt ${n} Mannschaften. Wie viele Spiele finden statt?`, a: `${n * (n - 1) / 2} Spiele`, w: `${n} · ${n - 1} : 2 = ${n * (n - 1) / 2}` }; }
+  const n = R(6, 12);
+  return { q: `Auf einer Feier gab es ${n * (n - 1) / 2} Handschläge – jeder hat jedem genau einmal die Hand gegeben. Wie viele Personen waren da?`, a: `${n} Personen`, w: `n · (n − 1) : 2 = ${n * (n - 1) / 2} → n · (n − 1) = ${n * (n - 1)} = ${n} · ${n - 1}` };
+});
+const TAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+T('r', 'wochentag', 3, 6, s => {
+  const i = R(0, 6), n = s === 3 ? R(8, 20) : s === 4 ? R(25, 60) : s === 5 ? R(80, 200) : R(300, 1000);
+  return { q: `Heute ist ${TAGE[i]}. Welcher Wochentag ist in ${n} Tagen?`, a: TAGE[(i + n) % 7], w: `${n} : 7 = ${Math.floor(n / 7)} Rest ${n % 7} → volle Wochen ändern nichts, also ${n % 7} Tag(e) weiter.`, h: 'Nach 7 Tagen ist wieder derselbe Wochentag.' };
+});
+T('r', 'kombi', 4, 9, s => {
+  if (s === 4) { const a = R(2, 5), b = R(2, 4); return { q: `${P(NAMES)} hat ${a} T-Shirts und ${b} Hosen. Wie viele verschiedene Outfits aus T-Shirt und Hose sind möglich?`, a: `${a * b}`, w: `${a} · ${b} = ${a * b}`, h: 'Zu jedem T-Shirt passt jede Hose.' }; }
+  if (s === 5) { const a = R(2, 4), b = R(2, 4), c = R(2, 3); return { q: `Im Schulcafé gibt es ${a} Brötchen, ${b} Beläge und ${c} Getränke. Wie viele verschiedene Frühstücke (1 Brötchen, 1 Belag, 1 Getränk) gibt es?`, a: `${a * b * c}`, w: `${a} · ${b} · ${c} = ${a * b * c}` }; }
+  if (s === 6) { const k = P([3, 4]); return { q: `Ein Zahlenschloss hat ${k} Rädchen mit den Ziffern 0 bis 9. Wie viele verschiedene Codes gibt es?`, a: de(10 ** k), w: `${Array(k).fill(10).join(' · ')} = ${de(10 ** k)}` }; }
+  if (s === 7) { const n = R(3, 5), f = [1, 1, 2, 6, 24, 120][n]; return { q: `${n} Freunde stellen sich für ein Foto in eine Reihe. Wie viele verschiedene Reihenfolgen gibt es?`, a: `${f}`, w: `${Array.from({ length: n }, (_, i) => n - i).join(' · ')} = ${f}`, h: 'Für den ersten Platz gibt es ' + n + ' Möglichkeiten, dann eine weniger …' }; }
+  if (s === 8) { const n = R(5, 8); return { q: `Bei einem Lauf starten ${n} Kinder. Wie viele Möglichkeiten gibt es für die Verteilung von Gold, Silber und Bronze?`, a: `${n * (n - 1) * (n - 2)}`, w: `${n} · ${n - 1} · ${n - 2} = ${n * (n - 1) * (n - 2)}` }; }
+  const n = R(6, 12);
+  return { q: `In der Eisdiele gibt es ${n} Sorten. Du willst 2 verschiedene Kugeln, die Reihenfolge ist egal. Wie viele Möglichkeiten hast du?`, a: `${n * (n - 1) / 2}`, w: `${n} · ${n - 1} = ${n * (n - 1)}; jede Kombination doppelt gezählt → ${n * (n - 1) / 2}` };
+});
+T('r', 'preisfalle', 5, 7, s => {
+  const ball = R(1, 12) * 5, diff = R(1, 4) * 100, tot = 2 * ball + diff, [A, B] = P([['Schläger', 'Ball'], ['Füller', 'Patronen-Packung'], ['Buch', 'Lesezeichen']]);
+  return { q: `${A} und ${B} kosten zusammen ${eur(tot / 100)}. ${A === 'Buch' ? 'Das' : 'Der'} ${A} kostet ${eur(diff / 100)} mehr als ${B === 'Ball' ? 'der' : 'das'} ${B}. Was kostet ${B === 'Ball' ? 'der' : 'das'} ${B}?`, a: eur(ball / 100), w: `${B} = x; ${A} = x + ${eur(diff / 100)}; 2x + ${eur(diff / 100)} = ${eur(tot / 100)} → x = ${eur(ball / 100)}`, h: 'Achtung Falle! Mach die Probe.' };
+});
+T('r', 'gauss', 5, 8, s => {
+  if (s === 8) { const n = P([20, 50, 100]); return { q: `Berechne geschickt: <b>2 + 4 + 6 + … + ${2 * n}</b>`, a: de(n * (n + 1)), w: `2 · (1 + 2 + … + ${n}) = 2 · ${de(n * (n + 1) / 2)} = ${de(n * (n + 1))}` }; }
+  const n = s === 5 ? P([10, 20]) : s === 6 ? 50 : 100;
+  return { q: `Berechne geschickt: <b>1 + 2 + 3 + … + ${n}</b>`, a: de(n * (n + 1) / 2), w: `Paare bilden: 1 + ${n} = ${n + 1}, 2 + ${n - 1} = ${n + 1}, … → ${n / 2} Paare · ${n + 1} = ${de(n * (n + 1) / 2)}`, h: 'Bilde Paare: erste + letzte Zahl.' };
+});
+T('r', 'seerose', 6, 9, s => {
+  const n = R(10, 40), quarter = s >= 8;
+  return { q: `Eine Seerose verdoppelt jeden Tag ihre Fläche. Nach ${n} Tagen ist der Teich ganz bedeckt. Nach wie vielen Tagen war ${quarter ? 'ein Viertel' : 'die Hälfte'} des Teichs bedeckt?`, a: `nach ${quarter ? n - 2 : n - 1} Tagen`, w: quarter ? `Einen Tag vorher war es die Hälfte (Tag ${n - 1}), noch einen Tag vorher ein Viertel (Tag ${n - 2}).` : `Einen Tag vor dem Ende war es die Hälfte – sie verdoppelt sich ja jeden Tag.`, h: 'Denke rückwärts!' };
+});
+T('r', 'haehne', 7, 9, s => {
+  const [a, b, t] = P([[3, 6, 2], [4, 12, 3], [6, 12, 4], [10, 15, 6], [12, 24, 8], [20, 30, 12], [2, 6, 1.5], [6, 30, 5]]);
+  return { q: `Hahn A füllt ein Becken allein in ${a} Stunden, Hahn B allein in ${b} Stunden. Wie lange dauert es, wenn beide gleichzeitig laufen?`, a: `${de(t)} Stunden${t % 1 ? ' (' + dur(t * 60) + ')' : ''}`, w: `Pro Stunde: ${fr(1, a)} + ${fr(1, b)} = ${frR(a + b, a * b)} des Beckens → ${de(t)} Stunden`, h: 'Welchen Teil des Beckens füllt jeder Hahn in 1 Stunde?' };
+});
+T('r', 'socken', 4, 6, s => {
+  if (s <= 5) { const k = R(3, 6), c = ['rote', 'blaue', 'grüne', 'schwarze', 'weiße', 'gelbe'].slice(0, k); return { q: `Im dunklen Schrank liegen viele Socken: ${c.join(', ')}. Wie viele Socken musst du mindestens herausnehmen, um sicher zwei gleichfarbige zu haben?`, a: `${k + 1} Socken`, w: `Im schlimmsten Fall ziehst du zuerst von jeder der ${k} Farben eine. Die ${k + 1}. Socke passt dann sicher zu einer.`, h: 'Denke an den schlimmsten Fall.' }; }
+  const b = R(6, 12), r = R(4, 10);
+  return { q: `In einer Schublade liegen ${b} blaue und ${r} rote Socken. Es ist dunkel. Wie viele musst du mindestens nehmen, um sicher zwei rote zu haben?`, a: `${b + 2} Socken`, w: `Schlimmster Fall: erst alle ${b} blauen, dann 2 rote → ${b + 2}` };
+});
+T('r', 'seiten', 7, 9, s => {
+  const n = s === 7 ? R(20, 99) : R(100, 400), d = n <= 99 ? 9 + 2 * (n - 9) : 189 + 3 * (n - 99);
+  return { q: `Ein Buch hat ${n} Seiten. Wie viele Ziffern braucht man, um alle Seitenzahlen von 1 bis ${n} zu drucken?`, a: `${d} Ziffern`, w: n <= 99 ? `1–9: 9 Ziffern; 10–${n}: ${n - 9} · 2 = ${2 * (n - 9)}; zusammen ${d}` : `1–9: 9; 10–99: 90 · 2 = 180; 100–${n}: ${n - 99} · 3 = ${3 * (n - 99)}; zusammen ${d}`, h: 'Einstellige, zweistellige und dreistellige Seitenzahlen getrennt zählen.' };
+});
+T('r', 'ziffern', 5, 8, s => {
+  if (s <= 6) { if (Math.random() < .5) { const o = R(1, 4), t = 2 * o; return { q: `Eine zweistellige Zahl: Die Zehnerziffer ist doppelt so groß wie die Einerziffer. Die Quersumme ist ${3 * o}. Welche Zahl ist es?`, a: `${t}${o}`, w: `Einer = x, Zehner = 2x → 3x = ${3 * o} → x = ${o}` }; } const t = R(1, 4), k = R(1, 9 - t - 1), o = t + k; return { q: `Eine zweistellige Zahl: Die Einerziffer ist um ${k} größer als die Zehnerziffer. Die Quersumme ist ${t + o}. Welche Zahl ist es?`, a: `${t}${o}`, w: `Zehner = x, Einer = x + ${k} → 2x + ${k} = ${t + o} → x = ${t}` }; }
+  const t = R(1, 6), d = R(1, 9 - t), o = t + d;
+  return { q: `Eine zweistellige Zahl hat die Quersumme ${t + o}. Vertauscht man ihre Ziffern, wird die Zahl um ${9 * d} größer. Welche Zahl ist es?`, a: `${t}${o}`, w: `Beim Tauschen ändert sich die Zahl um 9 · (Einer − Zehner): ${9 * d} : 9 = ${d}. Zehner + Einer = ${t + o}, Einer − Zehner = ${d} → ${t}${o}. Probe: ${o}${t} − ${t}${o} = ${9 * d}` };
+});
+T('r', 'klassiker', 1, 8, s => {
+  const sh = R(15, 25), st = R(5, 12);
+  const L = [
+    [1, 4, `Ein Bauer hat ${sh} Schafe. Alle bis auf ${st} laufen weg. Wie viele Schafe bleiben übrig?`, `${st}`, `„Alle bis auf ${st}“ heißt: ${st} bleiben.`],
+    [1, 4, 'Wie viele Monate im Jahr haben 28 Tage?', 'alle 12', 'Jeder Monat hat mindestens 28 Tage.'],
+    [1, 5, 'Du überholst beim Rennen die Person auf Platz 2. Auf welchem Platz bist du jetzt?', 'Platz 2', 'Du nimmst ihren Platz ein – Platz 1 ist noch vorne.'],
+    [2, 6, 'Was ist mehr: 3 Dutzend oder 40?', '40 (3 Dutzend = 36)', '1 Dutzend = 12, also 3 · 12 = 36.'],
+    [3, 8, 'Ein Ziegelstein wiegt 1 kg plus einen halben Ziegelstein. Wie viel wiegt ein ganzer Ziegelstein?', '2 kg', 'Der halbe Stein wiegt 1 kg, also wiegt der ganze 2 kg.'],
+    [4, 8, '5 Maschinen brauchen 5 Minuten für 5 Teile. Wie lange brauchen 100 Maschinen für 100 Teile?', '5 Minuten', 'Jede Maschine braucht 5 Minuten für 1 Teil.'],
+    [2, 6, 'Ein Seil wird zweimal durchgeschnitten. Wie viele Stücke entstehen?', '3 Stücke', 'Zeichne es auf!'],
+    [3, 8, 'Wie viele Quadrate (alle Größen) siehst du auf einem 3 × 3-Gitter (wie bei „Drei gewinnt“)?', '14', '9 kleine + 4 mittlere (2×2) + 1 großes = 14'],
+    [1, 5, 'Ein Vater und sein Sohn sind zusammen 36 Jahre alt. Der Vater ist 30 Jahre älter. Wie alt ist der Sohn?', '3 Jahre', '36 − 30 = 6; 6 : 2 = 3 (Probe: 3 + 33 = 36)']
+  ].filter(x => s >= x[0] && s <= x[1]);
+  const [, , q, a, w] = P(L);
+  return { q, a, w, h: 'Lies ganz genau – das ist eine Fangfrage!' };
+});
+T('r', 'tempofalle', 8, 9, s => {
+  const [v1, v2, v] = P([[30, 60, 40], [40, 60, 48], [20, 30, 24], [60, 90, 72], [10, 15, 12]]);
+  return { q: `${P(NAMES)} fährt mit dem Rad zur Oma: hin mit ${v1} km/h, zurück (gleiche Strecke) mit ${v2} km/h. Wie hoch ist die Durchschnittsgeschwindigkeit für Hin- und Rückweg?`, a: `${v} km/h (nicht ${de((v1 + v2) / 2)}!)`, w: `Beispiel: Strecke ${de(v1 * v2 / 10)} km. Hin: ${de(v2 / 10)} h, zurück: ${de(v1 / 10)} h → ${de(2 * v1 * v2 / 10)} km in ${de((v1 + v2) / 10)} h = ${v} km/h`, h: 'Denke dir eine Strecke aus und rechne die Zeiten aus.' };
+});
+
+/* ---------- Auswahl ---------- */
+function makeTask(cat, s, exclude = []) {
+  let pool = TPL[cat].filter(t => s >= t.min && s <= t.max && !exclude.includes(t.id));
+  if (!pool.length) pool = TPL[cat].filter(t => s >= t.min && s <= t.max);
+  for (let tries = 0; tries < 8; tries++) {
+    const t = P(pool);
+    try { const r = t.fn(s); if (r && r.q && r.a !== undefined) return { ...r, id: t.id }; } catch (e) { console.error(t.id, e); }
+  }
+  return { q: 'Joker! Die Lehrkraft stellt eine eigene Frage.', a: '–', w: '', id: 'joker' };
+}
+if (typeof module !== 'undefined') module.exports = { TPL, makeTask };
+
+
+/* ================= SPIEL-LOGIK ================= */
+const CATS = [
+  { id: 'k', name: 'Kopfrechnen', emo: '🧠', col: '#3b82f6' },
+  { id: 'a', name: 'Alltag & Geld', emo: '🛒', col: '#10b981' },
+  { id: 'g', name: 'Größen & Geometrie', emo: '📐', col: '#f59e0b' },
+  { id: 'z', name: 'Zahlen & Prozent', emo: '🔢', col: '#8b5cf6' },
+  { id: 'r', name: 'Knobeln', emo: '🧩', col: '#ec4899' }
+];
+const VALUES = [100, 200, 300, 400, 500];
+const BASE_TIME = [30, 40, 50, 60, 75];
+const LEVELS = [
+  { k: '≈ Klasse 5', d: 'Einmaleins, Geld, Uhrzeit, Rechteck' },
+  { k: '≈ Klasse 6', d: 'Dezimalzahlen, Brüche, Winkel, Teiler' },
+  { k: '≈ Klasse 7', d: 'Negative Zahlen, Prozent, Dreisatz' },
+  { k: '≈ Klasse 8–9', d: 'Gleichungen, Kreis, Zinsen, Wahrscheinlichkeit' },
+  { k: '≈ Klasse 9–10', d: 'Pythagoras, Zylinder, Potenzen, Knobel-Profis' }
+];
+const GCOL = ['#f43f5e', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#06b6d4'];
+const EMOJIS = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐯', '🐧', '🐝', '🦖', '🐬', '🦉', '🐨', '🦈', '🐲', '🚀'];
+const FUN = ['Rechenfüchse', 'Bruchpiloten', 'Zahlenzauberer', 'Wurzelzwerge', 'Pi-raten', 'Plus-Profis', 'Minus-Monster', 'Komma-Kommando', 'Prozent-Panther', 'Mathe-Ninjas', 'Einmaleins-Elche', 'Dreisatz-Drachen', 'Teiler-Tiger', 'Formel-Falken', 'Gleichungs-Gang', 'Winkel-Wölfe', 'Die Nullen-Bande', 'Quadrat-Quallen'];
+const SAVE_KEY = 'matheJeopardy_v2';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let cfg = { level: 1, n: 4, groups: [0, 1, 2, 3, 4, 5].map(i => ({ name: `Gruppe ${i + 1}`, emo: EMOJIS[i] })), timer: 1, minus: false, steal: true, lucky: true, sound: true };
+let G = null;           // laufendes Spiel
+let cur = null;         // offene Frage
+let timerId = null, tLeft = 0, tTotal = 0;
+let musicWasOn = false;
+
+/* ---------- Speichern ---------- */
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ cfg, G })); } catch (e) { } }
+function load() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
+
+/* ---------- Setup ---------- */
+function renderSetup() {
+  $('levels').innerHTML = LEVELS.map((L, i) => `<button class="lvl ${cfg.level === i + 1 ? 'sel' : ''}" onclick="cfg.level=${i + 1};renderSetup()">
+     <div class="stars">${'★'.repeat(i + 1)}${'☆'.repeat(4 - i)}</div><div class="ln">Stufe ${i + 1}</div><div class="lk">${L.k}</div><div class="ld">${L.d}</div></button>`).join('');
+  $('gcount').innerHTML = [2, 3, 4, 5, 6].map(n => `<button class="chip ${cfg.n === n ? 'sel' : ''}" onclick="cfg.n=${n};renderSetup()">${n}</button>`).join('');
+  $('ginputs').innerHTML = cfg.groups.slice(0, cfg.n).map((g, i) => `<div class="gin" style="--gc:${GCOL[i]}">
+      <button class="emo" title="Tier wechseln" onclick="nextEmo(${i})">${g.emo}</button>
+      <input value="${esc(g.name)}" maxlength="22" oninput="cfg.groups[${i}].name=this.value" placeholder="Gruppenname"></div>`).join('');
+  $('optTimer').value = String(cfg.timer);
+  [['optMinus', 'minus'], ['optSteal', 'steal'], ['optLucky', 'lucky'], ['optSound', 'sound']].forEach(([id, k]) => $(id).classList.toggle('on', !!cfg[k]));
+  const sv = load();
+  if (sv && sv.G && !sv.G.finished) {
+    $('resumeBox').classList.remove('hidden');
+    const left = sv.G.board.flat().filter(c => !c.used).length;
+    $('resumeInfo').textContent = `Stufe ${sv.G.level} · ${sv.G.groups.map(g => g.name + ' ' + g.score).join(' · ')} · noch ${left} Felder offen`;
+  } else $('resumeBox').classList.add('hidden');
+}
+function nextEmo(i) { const e = cfg.groups[i].emo; cfg.groups[i].emo = EMOJIS[(EMOJIS.indexOf(e) + 1) % EMOJIS.length]; renderSetup(); }
+function funNames() { const names = shuffle(FUN), emos = shuffle(EMOJIS); cfg.groups.forEach((g, i) => { g.name = names[i]; g.emo = emos[i]; }); renderSetup(); }
+[['optMinus', 'minus'], ['optSteal', 'steal'], ['optLucky', 'lucky'], ['optSound', 'sound']].forEach(([id, k]) => $(id).onclick = () => { cfg[k] = !cfg[k]; renderSetup(); });
+$('optTimer').onchange = e => cfg.timer = +e.target.value;
+
+/* ---------- Spielfeld ---------- */
+function buildBoard(level) {
+  const board = CATS.map(c => { const ex = []; return VALUES.map((v, vi) => { const t = makeTask(c.id, level + vi, ex); ex.push(t.id); return { t, used: false, by: null, lucky: false }; }); });
+  if (cfg.lucky) { const cells = shuffle(CATS.flatMap((c, ci) => [1, 2, 3, 4].map(vi => [ci, vi]))).slice(0, 2); cells.forEach(([ci, vi]) => board[ci][vi].lucky = true); }
+  return board;
+}
+function startGame() {
+  cfg.groups.forEach((g, i) => { if (!g.name.trim()) g.name = `Gruppe ${i + 1}`; });
+  G = { level: cfg.level, groups: cfg.groups.slice(0, cfg.n).map((g, i) => ({ name: g.name.trim(), emo: g.emo, col: GCOL[i], score: 0 })), active: 0, board: buildBoard(cfg.level), finished: false, timer: cfg.timer, minus: cfg.minus, steal: cfg.steal };
+  save(); showGame(); sfx.start();
+}
+function resumeGame() { const sv = load(); if (!sv) return; cfg = { ...cfg, ...sv.cfg }; G = sv.G; showGame(); }
+function discardSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } renderSetup(); }
+function rematch() { G.board = buildBoard(G.level); G.groups.forEach(g => g.score = 0); G.active = 0; G.finished = false; save(); showGame(); sfx.start(); }
+function toSetup() { closeModal(true); show('setup'); renderSetup(); }
+function show(id) { ['setup', 'game', 'end'].forEach(s => $(s).classList.toggle('hidden', s !== id)); }
+function showGame() { show('game'); renderGame(); }
+
+function renderScores() {
+  $('scores').innerHTML = G.groups.map((g, i) => `<div class="team ${i === G.active ? 'active' : ''}" style="--gc:${g.col}" onclick="setActive(${i})" title="Klicken: diese Gruppe ist dran" id="team${i}">
+     <div class="temo">${g.emo}</div><div class="tinfo"><div class="tname">${esc(g.name)}</div><div class="tscore">${g.score}</div></div>
+     <div class="adj"><button onclick="event.stopPropagation();adjust(${i},100)">+100</button><button onclick="event.stopPropagation();adjust(${i},-100)">−100</button></div></div>`).join('');
+}
+function renderGame() {
+  $('lvlBadge').textContent = `Stufe ${G.level} · ${LEVELS[G.level - 1].k}`;
+  $('soundBtn').textContent = cfg.sound ? '🔊' : '🔇';
+  renderScores();
+  let h = CATS.map(c => `<div class="cat" style="--c:${c.col}"><span class="ce">${c.emo}</span>${c.name}</div>`).join('');
+  VALUES.forEach((v, vi) => CATS.forEach((c, ci) => {
+    const cell = G.board[ci][vi];
+    if (cell.used) { const g = cell.by != null && cell.by >= 0 ? G.groups[cell.by] : null; h += `<div class="card used" style="--c:${c.col}"><span class="who">${g ? g.emo : '✖️'}</span><span class="pts">${v}</span></div>`; }
+    else h += `<button class="card" style="--c:${c.col}" onclick="openQ(${ci},${vi})">${v}</button>`;
+  }));
+  $('board').innerHTML = h;
+}
+function setActive(i) { G.active = i; save(); renderScores(); }
+function adjust(i, d) { G.groups[i].score += d; save(); renderScores(); bump(i); }
+function bump(i) { const el = $('team' + i); if (el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }
+function rerollOpen() {
+  if (!confirm('Alle noch nicht gespielten Felder bekommen neue Aufgaben. Fortfahren?')) return;
+  CATS.forEach((c, ci) => { const ex = G.board[ci].filter(x => x.used).map(x => x.t.id); G.board[ci].forEach((cell, vi) => { if (!cell.used) { cell.t = makeTask(c.id, G.level + vi, ex); ex.push(cell.t.id); } }); });
+  save(); renderGame();
+}
+
+/* ---------- Frage ---------- */
+function openQ(ci, vi) {
+  const cell = G.board[ci][vi]; if (cell.used) return;
+  const c = CATS[ci], pts = VALUES[vi] * (cell.lucky ? 2 : 1), g = G.groups[G.active];
+  cur = { ci, vi, pts, phase: 'q', wrongBy: null };
+  $('qbox').style.setProperty('--c', c.col);
+  $('qCat').textContent = `${c.emo} ${c.name}`;
+  $('qPts').textContent = `${pts} Punkte`;
+  $('qLucky').classList.toggle('hidden', !cell.lucky);
+  $('qTurn').innerHTML = `<span style="font-size:1.6rem">${g.emo}</span> <b>${esc(g.name)}</b> ist dran`;
+  $('qText').innerHTML = cell.t.q;
+  $('qHint').classList.add('hidden'); $('qHint').innerHTML = '💡 ' + (cell.t.h || '');
+  $('qAns').classList.add('hidden'); $('qAnsV').innerHTML = cell.t.a; $('qAnsW').innerHTML = cell.t.w ? '✏️ ' + cell.t.w : '';
+  $('qSteal').classList.add('hidden');
+  renderQBtns();
+  $('modal').classList.remove('hidden');
+  const mus = $('bgMusic'); musicWasOn = !mus.paused; if (musicWasOn) mus.pause();
+  if (cell.lucky) sfx.lucky(); else sfx.open();
+  startTimer(G.timer ? Math.round(BASE_TIME[vi] * G.timer + (G.level - 1) * 5) : 0);
+}
+function renderQBtns() {
+  const cell = G.board[cur.ci][cur.vi], g = G.groups[G.active];
+  let h = '';
+  if (cur.phase === 'q') {
+    h += `<button class="big b-reveal" onclick="reveal()">👀 Lösung zeigen</button>`;
+    if (cell.t.h) h += `<button class="big b-hint" onclick="$('qHint').classList.remove('hidden');this.remove()">💡 Tipp</button>`;
+    h += `<button class="big b-ghost" onclick="putBack()" title="Feld bleibt offen">↩ Zurücklegen</button><span class="keys">Leertaste = Lösung · Esc = zurücklegen</span>`;
+  } else if (cur.phase === 'a') {
+    h += `<button class="big b-ok" onclick="award(G.active)">✅ Richtig! +${cur.pts} für ${esc(g.name)}</button>`;
+    h += `<button class="big b-bad" onclick="wrong()">❌ Falsch${G.minus ? ` (−${cur.pts})` : ''}</button>`;
+    h += `<span class="keys">R = richtig · F = falsch</span>`;
+  }
+  $('qBtns').innerHTML = h;
+}
+function reveal() {
+  if (!cur || cur.phase !== 'q') return;
+  stopTimer(); cur.phase = 'a';
+  $('qAns').classList.remove('hidden'); sfx.reveal(); renderQBtns();
+}
+function award(gi) {
+  if (!cur) return;
+  const cell = G.board[cur.ci][cur.vi];
+  G.groups[gi].score += cur.pts; cell.used = true; cell.by = gi;
+  sfx.ok(); confetti(60, G.groups[gi].col);
+  finishQ(gi);
+}
+function wrong() {
+  if (!cur || cur.phase !== 'a') return;
+  const cell = G.board[cur.ci][cur.vi];
+  if (G.minus) { G.groups[G.active].score -= cur.pts; }
+  sfx.bad(); cur.phase = 'steal';
+  const others = G.groups.map((g, i) => i).filter(i => i !== G.active);
+  if (G.steal && others.length) {
+    $('qBtns').innerHTML = '';
+    $('qSteal').innerHTML = `<span class="lab">🙋 Hat eine andere Gruppe die richtige Lösung?</span>` + others.map(i => `<button style="--gc:${G.groups[i].col}" onclick="award(${i})">${G.groups[i].emo} ${esc(G.groups[i].name)} +${cur.pts}</button>`).join('') + `<button style="--gc:#475569" onclick="nobody()">Niemand</button>`;
+    $('qSteal').classList.remove('hidden');
+    renderScores();
+  } else nobody();
+}
+function nobody() { const cell = G.board[cur.ci][cur.vi]; cell.used = true; cell.by = -1; finishQ(-1); }
+function finishQ(by) {
+  if (by !== -1) bump(by);
+  G.active = (G.active + 1) % G.groups.length;
+  save(); renderScores();
+  setTimeout(() => { closeModal(); renderGame(); if (G.board.flat().every(c => c.used)) setTimeout(() => endGame(false), 600); }, by >= 0 ? 900 : 300);
+}
+function putBack() { closeModal(); }
+function closeModal(silent) {
+  stopTimer(); $('modal').classList.add('hidden'); cur = null;
+  if (musicWasOn) { $('bgMusic').play().catch(() => { }); musicWasOn = false; }
+}
+
+/* ---------- Timer ---------- */
+function startTimer(sec) {
+  stopTimer(); const T = $('timer');
+  T.classList.remove('warn', 'over'); T.classList.toggle('hidden', !sec);
+  if (!sec) return;
+  tTotal = tLeft = sec; drawTimer();
+  timerId = setInterval(() => {
+    tLeft--; drawTimer();
+    if (tLeft <= 5 && tLeft > 0) { T.classList.add('warn'); sfx.tick(); }
+    if (tLeft <= 0) { stopTimer(); T.classList.remove('warn'); T.classList.add('over'); $('tNum').textContent = 'Zeit um!'; sfx.timeup(); }
+  }, 1000);
+}
+function drawTimer() {
+  $('tNum').textContent = tLeft;
+  const f = tLeft / tTotal; $('tRing').style.strokeDashoffset = 326.7 * (1 - f);
+  $('tRing').style.stroke = f > .5 ? '#22c55e' : f > .2 ? '#fbbf24' : '#ef4444';
+}
+function stopTimer() { clearInterval(timerId); timerId = null; }
+
+/* ---------- Ende ---------- */
+function endGame(ask) {
+  if (ask && !confirm('Spiel jetzt beenden und die Siegerehrung zeigen?')) return;
+  closeModal(true); G.finished = true; save();
+  const r = G.groups.map(g => g).sort((a, b) => b.score - a.score);
+  const order = [1, 0, 2].filter(i => r[i]), H = [150, 210, 110];
+  $('podium').innerHTML = order.map(i => `<div class="pod" style="--gc:${r[i].col}"><div class="pe">${i === 0 ? '👑' : ''}${r[i].emo}</div><div class="pn">${esc(r[i].name)}</div><div class="ps">${r[i].score} Punkte</div><div class="block" style="height:${H[[1, 0, 2].indexOf(i)]}px">${i + 1}</div></div>`).join('');
+  $('rest').innerHTML = r.slice(3).map((g, i) => `<div>${i + 4}. ${g.emo} ${esc(g.name)} – ${g.score}</div>`).join('');
+  show('end'); sfx.win(); confetti(220); setTimeout(() => confetti(160), 900);
+}
+
+/* ---------- Sound ---------- */
+let AC = null;
+function tone(f, d, type = 'sine', v = .15, delay = 0) {
+  if (!cfg.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .05);
+  } catch (e) { }
+}
+const sfx = {
+  open: () => { tone(523, .12, 'triangle'); tone(784, .18, 'triangle', .12, .1); },
+  lucky: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .2, 'triangle', .13, i * .07)),
+  reveal: () => tone(660, .15, 'sine', .1),
+  ok: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .28, 'triangle', .16, i * .09)),
+  bad: () => { tone(220, .35, 'sawtooth', .07); tone(160, .45, 'sawtooth', .07, .17); },
+  tick: () => tone(1000, .05, 'square', .04),
+  timeup: () => { tone(440, .25, 'square', .07); tone(330, .5, 'square', .07, .25); },
+  start: () => [392, 523, 659, 784].forEach((f, i) => tone(f, .18, 'triangle', .12, i * .1)),
+  win: () => [523, 523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .14, i * .14))
+};
+function toggleSound() { cfg.sound = !cfg.sound; save(); $('soundBtn').textContent = cfg.sound ? '🔊' : '🔇'; }
+function toggleMusic() { const m = $('bgMusic'); if (m.paused) { m.volume = .35; m.play().catch(() => alert('Musik konnte nicht geladen werden (Internetverbindung nötig).')); } else m.pause(); }
+function toggleFS() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => { }); else document.exitFullscreen?.(); }
+
+/* ---------- Konfetti ---------- */
+const cv = $('confetti'), cx = cv.getContext('2d'); let parts = [], raf = null;
+function confetti(n, col) {
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = col ? [col, '#fbbf24', '#ffffff'] : ['#f43f5e', '#3b82f6', '#22c55e', '#fbbf24', '#a855f7', '#06b6d4'];
+  for (let i = 0; i < n; i++) parts.push({ x: innerWidth * (.2 + Math.random() * .6), y: innerHeight * .35, vx: (Math.random() - .5) * 16, vy: -Math.random() * 15 - 4, s: 6 + Math.random() * 7, c: P(cols), r: Math.random() * 6, vr: (Math.random() - .5) * .4, life: 140 + Math.random() * 60 });
+  if (!raf) loop();
+}
+function loop() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .38; p.vx *= .99; p.r += p.vr; p.life--; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); });
+  parts = parts.filter(p => p.life > 0 && p.y < cv.height + 40);
+  raf = parts.length ? requestAnimationFrame(loop) : (cx.clearRect(0, 0, cv.width, cv.height), null);
+}
+
+/* ---------- Tastatur ---------- */
+document.addEventListener('keydown', e => {
+  if (!cur || e.target.tagName === 'INPUT') return;
+  if ((e.code === 'Space' || e.key === 'Enter') && cur.phase === 'q') { e.preventDefault(); reveal(); }
+  else if (e.key.toLowerCase() === 'r' && cur.phase === 'a') award(G.active);
+  else if (e.key.toLowerCase() === 'f' && cur.phase === 'a') wrong();
+  else if (e.key === 'Escape' && cur.phase === 'q') putBack();
+});
+
+/* ---------- Start ---------- */
+(function init() { const sv = load(); if (sv && sv.cfg) cfg = { ...cfg, ...sv.cfg }; renderSetup(); })();
+</script>
+</body>
+</html>
